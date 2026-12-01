@@ -81,22 +81,28 @@ export async function scrollArrivalTo(page: Page, progress: number) {
 }
 
 /** Waits until nothing in the arrival is moving any more (the scrub is smoothed). */
-export async function settled(page: Page) {
+export async function settled(
+  page: Page,
+  selectors: readonly string[] = [
+    '.hero__zoom',
+    '.hero',
+    '.hero__art',
+    '.descent__copy',
+    '.descent__skyline',
+    '.descent__sunset',
+  ],
+) {
   const snapshot = () =>
-    page.evaluate(() =>
-      [
-        '.hero__zoom',
-        '.hero',
-        '.hero__art',
-        '.descent__copy',
-        '.descent__skyline',
-        '.descent__sunset',
-      ]
-        .map((selector) => {
-          const style = getComputedStyle(document.querySelector(selector)!);
-          return `${style.transform}|${style.opacity}`;
-        })
-        .join(';'),
+    page.evaluate(
+      (list) =>
+        list
+          .flatMap((selector) => [...document.querySelectorAll(selector)])
+          .map((element) => {
+            const style = getComputedStyle(element);
+            return `${style.transform}|${style.opacity}|${style.clipPath}`;
+          })
+          .join(';'),
+      selectors,
     );
   let previous = '';
   await expect
@@ -136,3 +142,11 @@ export async function pixelsAt(page: Page, points: readonly (readonly [number, n
     { base64: shot.toString('base64'), at: points.map(([x, y]) => [x, y]) },
   );
 }
+
+/** Centres a scene in the viewport (its top when it is no taller than the screen). */
+export const scrollToSceneCentre = (page: Page, id: string) =>
+  page.evaluate((sceneId) => {
+    const element = document.getElementById(sceneId)!;
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + Math.max(element.offsetHeight - window.innerHeight, 0) / 2);
+  }, id);

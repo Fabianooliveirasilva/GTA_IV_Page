@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SCENES } from '../../src/config/scenes.ts';
-import { introDone, scrollToScene, watchProblems } from './support.ts';
+import { introDone, scrollToScene, scrollToSceneCentre, watchProblems } from './support.ts';
 
 test('loads cleanly, with no console errors, failures or third-party requests', async ({
   page,
@@ -87,10 +87,10 @@ test('changes the sky with the scroll position and keeps text in step', async ({
   await introDone(page);
   const sky = page.locator('.sky');
 
-  await scrollToScene(page, 'protagonists');
-  await page.evaluate(() => window.scrollBy(0, 56));
+  // A scene's sky is exact where the scene is centred: its top when pinned, its middle when tall.
+  await scrollToSceneCentre(page, 'protagonists');
   await expect(sky).toHaveCSS('background-color', 'rgb(255, 122, 147)');
-  await expect(page.locator('#protagonists')).toHaveCSS('color', 'rgb(11, 20, 51)');
+  await expect(page.locator('#protagonists-heading')).toHaveCSS('color', 'rgb(11, 20, 51)');
 
   await scrollToScene(page, 'nightlife');
   await page.evaluate(() => window.scrollBy(0, 56));
@@ -98,8 +98,8 @@ test('changes the sky with the scroll position and keeps text in step', async ({
   await expect(page.locator('#nightlife')).toHaveCSS('color', 'rgb(251, 241, 236)');
 
   // Scrolling back restores the earlier sky exactly.
-  await scrollToScene(page, 'protagonists');
-  await page.evaluate(() => window.scrollBy(0, 56));
+  // A scene's sky is exact where the scene is centred: its top when pinned, its middle when tall.
+  await scrollToSceneCentre(page, 'protagonists');
   await expect(sky).toHaveCSS('background-color', 'rgb(255, 122, 147)');
 });
 

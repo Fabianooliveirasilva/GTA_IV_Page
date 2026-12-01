@@ -55,7 +55,7 @@ test.describe('arrival scrub', () => {
     await page.evaluate(() => window.scrollBy(0, 200));
     const { stageBottom, next, height } = await page.evaluate(() => ({
       stageBottom: document.querySelector('.arrival__stage')!.getBoundingClientRect().bottom,
-      next: document.querySelector('#protagonists')!.getBoundingClientRect().top,
+      next: document.querySelector('.protagonists')!.getBoundingClientRect().top,
       height: window.innerHeight,
     }));
     expect(stageBottom).toBeCloseTo(height - 200, 0);
@@ -104,4 +104,67 @@ test.describe('reduced motion', () => {
     expect(await worstContrast(page, '#descent-heading')).toBeGreaterThanOrEqual(4.5);
     expect(await worstContrast(page, '.descent__copy p')).toBeGreaterThanOrEqual(4.5);
   });
+});
+
+test.describe('protagonists', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+  });
+
+  test('jumping from the nav shows both portraits and bios', async ({ page }) => {
+    await scrollToScene(page, 'protagonists');
+    for (const id of ['jason', 'lucia']) {
+      const character = page.locator(`.character--${id}`);
+      await character.scrollIntoViewIfNeeded();
+      await character.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await settled(page, ['.character__portrait', '.character__bio', '.character__name']);
+      await expect(character.locator('.character__portrait')).toHaveCSS(
+        'clip-path',
+        /^inset\(0(px|%)\)$/,
+      );
+      await expect(character.locator('.character__bio')).toHaveCSS('opacity', '1');
+      await expect(character.locator('.character__bio')).toBeInViewport();
+    }
+  });
+
+  for (const [width, height] of [
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
+    test(`fits ${width}x${height} with no text over a portrait`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+      await page.setViewportSize({ width, height });
+      await scrollToScene(page, 'protagonists');
+      await settled(page, ['.character__portrait', '.character__bio', '.character__name']);
+
+      const report = await page.evaluate(() => {
+        const rect = (element: Element) => element.getBoundingClientRect();
+        const portraits = [...document.querySelectorAll('.character__portrait')].map(rect);
+        const words = [
+          document.querySelector('#protagonists-heading')!,
+          ...document.querySelectorAll('.character__name, .character__bio'),
+        ].map(rect);
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const bar = rect(document.querySelector('.site-nav')!).bottom;
+        return {
+          textOverImage: words.some((word) =>
+            portraits.some((portrait) => overlaps(word, portrait)),
+          ),
+          clipped: [...portraits, ...words].some(
+            (box) =>
+              box.top < bar - 0.5 ||
+              box.bottom > window.innerHeight + 0.5 ||
+              box.left < 0 ||
+              box.right > window.innerWidth + 0.5,
+          ),
+          portraitsOverlap: overlaps(portraits[0]!, portraits[1]!),
+        };
+      });
+      expect(report.textOverImage).toBe(false);
+      expect(report.clipped).toBe(false);
+      expect(report.portraitsOverlap).toBe(true);
+    });
+  }
 });

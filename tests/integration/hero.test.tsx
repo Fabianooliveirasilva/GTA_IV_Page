@@ -72,9 +72,9 @@ describe('hero', () => {
     expect(ScrollTrigger.getAll()).toHaveLength(0);
   });
 
-  it('drives the sky and the arrival with one trigger each, and removes them when effects are reduced', async () => {
+  it('drives the sky and each animated scene with one trigger, and removes them when effects are reduced', async () => {
     const view = render(<App />);
-    expect(ScrollTrigger.getAll()).toHaveLength(2);
+    expect(ScrollTrigger.getAll()).toHaveLength(3);
 
     await userEvent.click(screen.getByRole('button', { name: 'Reduce effects' }));
     expect(ScrollTrigger.getAll()).toHaveLength(0);

@@ -46,3 +46,14 @@
     overflow: visible;
   }
 }
+
+/* Static layout: the scene carries its own sky. Full motion: the page backdrop shows through. */
+.pinned--sky .pinned__stage {
+  background: var(--scene-sky);
+  color: var(--scene-ink);
+}
+
+[data-motion='full'] .pinned--sky .pinned__stage {
+  background: transparent;
+  color: var(--ink, var(--scene-ink));
+}
