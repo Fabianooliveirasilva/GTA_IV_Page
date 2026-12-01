@@ -1,0 +1,48 @@
+/* Pinning with position: sticky; GSAP only scrubs timelines over the wrapper. */
+.pinned {
+  position: relative;
+}
+
+/* Carries the scene id at its composed position, so anchors, the nav and the sky agree. */
+.pinned__rest {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+@media (min-height: 34.01rem) {
+  [data-motion='full'] .pinned {
+    --pin: calc(var(--pin-desktop) * 1svh);
+    height: calc(100svh + var(--pin));
+  }
+  [data-motion='full'] .pinned__rest {
+    top: calc(var(--pin) * var(--rest));
+    height: 100svh;
+  }
+  [data-motion='full'] .pinned__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+}
+
+@media (min-height: 34.01rem) and (max-width: 1023.98px) {
+  [data-motion='full'] .pinned {
+    --pin: calc(var(--pin-mobile) * 1svh);
+  }
+  [data-motion='full'] .pinned[data-pin-mobile='none'] {
+    height: auto;
+  }
+  [data-motion='full'] .pinned[data-pin-mobile='none'] .pinned__rest {
+    top: 0;
+    height: 0;
+  }
+  [data-motion='full'] .pinned[data-pin-mobile='none'] .pinned__stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+}

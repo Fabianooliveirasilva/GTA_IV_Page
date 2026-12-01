@@ -97,12 +97,16 @@ Not yet verified: CI on GitHub.
 - Lighthouse spot run: see PERFORMANCE_PLAN.
 - Screenshots reviewed: desktop, mobile, reduced motion, open menu, landscape, focus ring.
 - Review: self-review by the implementing agent only (single-agent rule); the next Opus gate is after Sprint 3.
-- **Not yet verified:** CI on GitHub, including the new `browser` job (not pushed); Firefox, WebKit and real devices; legibility over real artwork.
+- **CI green:** PR #1 run 46562649095 on `52c9a35` (`quality` and `browser`: 33 passed, 11 skipped) and `main` run 46563691609 on `d0644f2`. **Sprint 2 closed.**
+- **Not yet verified:** Firefox, WebKit and real devices; legibility over real artwork.
 
 ### Open (minor)
 - The compact scene menu closes on link choice or Escape, not on an outside click or focus leaving it.
 - No `robots.txt` (Sprint 7).
 - With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
+
+## Sprint 3 (started 2026-12-01)
+The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
 
 ## Phase 1 review gate (Opus, 2026-11-30) — findings
 1. **Fixed:** the desktop pinned distance (3×150vh + vehicles track ≈ 650vh) exceeded the 450vh budget. Pins are now 120vh and the vehicles track is 5×60vw (≈200vh), for ~560vh. The budget is set to ≤ 600vh D in all three docs.

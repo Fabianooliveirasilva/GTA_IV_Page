@@ -4,7 +4,7 @@ Unofficial fan project. Not affiliated with Rockstar Games / Take-Two.
 
 ## Status
 Phase 2 authorized 2026-11-30 (L1–L5 approved, see `docs/decisions/DECISION_LOG.md`).
-Sprint 1 (Foundation): **closed** (Opus review conditions met, CI green on GitHub, see DECISION_LOG). Sprint 2 (Hero & system): implemented and green locally, deviations S2-1…S2-8 approved; CI unverified until pushed. Next: Sprint 3. Roadmap: `docs/delivery/IMPLEMENTATION_ROADMAP.md`.
+Sprint 1 (Foundation): **closed** (Opus review conditions met, CI green on GitHub, see DECISION_LOG). Sprint 2 (Hero & system): **closed** (PR #1 merged, CI green, S2-1…S2-8 approved). Sprint 3 — Scroll storytelling: plan and S3-1…S3-8 **approved 2026-12-01**, no code yet; start at Task 1 of `docs/delivery/plans/2026-12-01-sprint-3-scroll.md` (branch `sprint-3-scroll`). Roadmap: `docs/delivery/IMPLEMENTATION_ROADMAP.md`.
 
 ## Working model
 - **Single agent** (this session). Do not spawn subagents or create `.claude/agents/*`. Load skills on demand (see `docs/tooling/SKILLS_AUDIT.md`).

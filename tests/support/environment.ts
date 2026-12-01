@@ -1,12 +1,13 @@
 /** jsdom lacks matchMedia, IntersectionObserver and scrolling; these controllable fakes fill in. */
 import { act } from '@testing-library/react';
 
-export const media = { reducedMotion: false, desktop: true };
+export const media = { reducedMotion: false, desktop: true, short: false };
 const listeners = new Set<() => void>();
 
 function matches(query: string): boolean {
   if (query.includes('prefers-reduced-motion: reduce')) return media.reducedMotion;
   if (media.reducedMotion && query.includes('no-preference')) return false;
+  if (query.includes('max-height: 34rem')) return media.short;
   if (query.includes('min-width: 1024px')) return media.desktop;
   if (query.includes('max-width: 1023.98px')) return !media.desktop;
   return false;
@@ -86,7 +87,7 @@ export function installEnvironment(): void {
 }
 
 export function resetEnvironment(): void {
-  Object.assign(media, { reducedMotion: false, desktop: true });
+  Object.assign(media, { reducedMotion: false, desktop: true, short: false });
   window.localStorage.clear();
   delete document.documentElement.dataset['motion'];
 }
