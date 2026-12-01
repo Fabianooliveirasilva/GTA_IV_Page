@@ -2,9 +2,7 @@ import { expect, test } from '@playwright/test';
 import { SCENES } from '../../src/config/scenes.ts';
 import { animatedState, introDone, scrollToScene, settled } from './support.ts';
 
-test.beforeEach(({}, info) => {
-  test.skip(info.project.name !== 'desktop', 'smooth scroll is for a mouse on a desktop');
-});
+test.skip(({ isMobile }) => isMobile, 'smooth scroll is for a mouse on a desktop');
 
 const lenisRequests = (page: import('@playwright/test').Page) => {
   const urls: string[] = [];
