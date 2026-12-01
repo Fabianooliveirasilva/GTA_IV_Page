@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { QUERIES } from '../animation/breakpoints.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { MotionContext, type MotionState } from './motion-context.ts';
+import { MotionContext, type MotionMode, type MotionState } from './motion-context.ts';
 
 const STORAGE_KEY = 'vc:reduce-effects';
 
@@ -22,14 +22,21 @@ function savePreference(value: boolean): void {
   }
 }
 
+/**
+ * Rendered before every scene, so the attribute (which the pinned layout depends on) is in place
+ * before any scene builds its animation or the page is scrolled to its saved position.
+ */
+function MotionAttribute({ mode }: { mode: MotionMode }) {
+  useLayoutEffect(() => {
+    document.documentElement.dataset['motion'] = mode;
+  }, [mode]);
+  return null;
+}
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   const systemReduced = useMediaQuery(QUERIES.reduce);
   const [userReduced, setUserReduced] = useState(readPreference);
   const mode = systemReduced || userReduced ? 'reduced' : 'full';
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset['motion'] = mode;
-  }, [mode]);
 
   const state = useMemo<MotionState>(
     () => ({
@@ -43,5 +50,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     [mode, systemReduced, userReduced],
   );
 
-  return <MotionContext.Provider value={state}>{children}</MotionContext.Provider>;
+  return (
+    <MotionContext.Provider value={state}>
+      <MotionAttribute mode={mode} />
+      {children}
+    </MotionContext.Provider>
+  );
 }

@@ -1,0 +1,138 @@
+import { expect, test, type Page } from '@playwright/test';
+import { animatedState, introDone, scrollToScene, settled, watchProblems } from './support.ts';
+
+const ARRIVAL = ['descent', 'protagonists', 'leonida'] as const;
+
+/** Every scene-owned element must show its composed state, whatever order the page was reached in. */
+const composed = (page: Page) =>
+  page.evaluate(() => {
+    const effective = (selector: string) =>
+      [...document.querySelectorAll(selector)].map((element) => {
+        let opacity = 1;
+        for (let node: Element | null = element; node; node = node.parentElement) {
+          opacity *= Number(getComputedStyle(node).opacity);
+        }
+        return opacity;
+      });
+    return {
+      descent: effective('#descent-heading, .descent__copy p'),
+      bios: effective('.character__bio'),
+      names: effective('.leonida__names li'),
+    };
+  });
+
+test.describe('journey', () => {
+  test('round trip returns every animated element to its start', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+    await settled(page);
+    const before = await animatedState(page);
+
+    await page.keyboard.press('End');
+    await settled(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settled(page);
+
+    expect(await animatedState(page)).toBe(before);
+  });
+
+  test('reload and deep link land composed', async ({ page }) => {
+    await page.goto('/#leonida');
+    await settled(page);
+    await expect(page.locator('#leonida-heading')).toBeInViewport();
+    await expect(page.locator('.hero')).toHaveAttribute('data-intro', 'done');
+    expect((await composed(page)).names).toEqual([1, 1, 1, 1, 1, 1]);
+
+    await page.goto('/');
+    await introDone(page);
+    await scrollToScene(page, 'protagonists');
+    await settled(page);
+    await page.reload();
+    await settled(page);
+    await expect(page.locator('#protagonists-heading')).toBeInViewport();
+    expect((await composed(page)).bios).toEqual([1, 1]);
+  });
+
+  test('reduce effects mid-pin shows everything', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+    await page.evaluate(() => {
+      const wrapper = document.querySelector<HTMLElement>('.arrival')!;
+      const top = wrapper.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top + 0.3 * (wrapper.offsetHeight - window.innerHeight));
+    });
+    await settled(page);
+    await page.getByRole('button', { name: 'Reduce effects' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+
+    const leftovers = await page.evaluate(
+      (selectors) => {
+        const problems: string[] = [];
+        for (const selector of selectors) {
+          for (const element of document.querySelectorAll(selector)) {
+            const style = getComputedStyle(element);
+            if (style.transform !== 'none')
+              problems.push(`${selector} transform ${style.transform}`);
+            if (style.clipPath !== 'none') problems.push(`${selector} clip ${style.clipPath}`);
+            if (style.opacity !== '1' || style.visibility !== 'visible') {
+              problems.push(`${selector} hidden`);
+            }
+          }
+        }
+        return problems;
+      },
+      [
+        '.hero__zoom',
+        '.hero__art',
+        '.descent__copy',
+        '#descent-heading',
+        '.descent__copy p',
+        '.descent__skyline',
+        '.character__portrait',
+        '.character__name',
+        '.character__bio',
+        '.leonida__cell',
+        '.leonida__image',
+        '.leonida__names li',
+      ],
+    );
+    expect(leftovers).toEqual([]);
+  });
+
+  test('End key then nav jumps settle exactly', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+
+    const direct: Record<string, string> = {};
+    for (const id of ARRIVAL) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await settled(page);
+      await scrollToScene(page, id);
+      await settled(page);
+      direct[id] = await animatedState(page);
+    }
+
+    for (const id of ARRIVAL) {
+      await page.keyboard.press('End');
+      await settled(page);
+      await scrollToScene(page, id);
+      await settled(page);
+      expect(await animatedState(page), id).toBe(direct[id]);
+    }
+    const state = await composed(page);
+    expect(state.names).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+
+  test('travels the whole page with no console errors', async ({ page, baseURL }) => {
+    const problems = watchProblems(page, baseURL!);
+    await page.goto('/');
+    await introDone(page);
+    for (const id of ['descent', 'protagonists', 'leonida', 'nightlife', 'finale']) {
+      await scrollToScene(page, id);
+      await settled(page);
+    }
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await settled(page);
+    expect(problems).toEqual([]);
+  });
+});

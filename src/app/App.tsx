@@ -1,3 +1,4 @@
+import { InitialScroll } from '../components/InitialScroll.tsx';
 import { Nav } from '../components/Nav.tsx';
 import { SceneShell } from '../components/SceneShell.tsx';
 import { SiteFooter } from '../components/SiteFooter.tsx';
@@ -14,6 +15,7 @@ export function App() {
 
   return (
     <MotionProvider>
+      <InitialScroll />
       <SkipLink />
       <Nav scenes={SCENES} />
       <TimeOfDayBackdrop scenes={SCENES} />

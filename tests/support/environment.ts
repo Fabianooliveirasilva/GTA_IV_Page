@@ -84,6 +84,7 @@ export function installEnvironment(): void {
   };
   window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
 }
 
 export function resetEnvironment(): void {

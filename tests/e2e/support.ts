@@ -157,3 +157,41 @@ export const scrollToSceneCentre = (page: Page, id: string) =>
     const top = element.getBoundingClientRect().top + window.scrollY;
     window.scrollTo(0, top + Math.max(element.offsetHeight - window.innerHeight, 0) / 2);
   }, id);
+
+/** Everything the scenes animate. */
+export const ANIMATED = [
+  '.hero__zoom',
+  '.hero',
+  '.hero__art',
+  '.hero__copy',
+  '.hero__cue-slot',
+  '.descent__copy',
+  '#descent-heading',
+  '.descent__copy p',
+  '.descent__skyline',
+  '.descent__sunset',
+  '.character__portrait',
+  '.character__name',
+  '.character__bio',
+  '.leonida__cell',
+  '.leonida__image',
+  '.leonida__names li',
+  '.leonida__night',
+] as const;
+
+/** The animated properties of every animated element, rounded so float noise cannot differ. */
+export const animatedState = (page: Page) =>
+  page.evaluate(
+    (selectors) =>
+      selectors
+        .flatMap((selector) => [...document.querySelectorAll(selector)])
+        .map((element) => {
+          const style = getComputedStyle(element);
+          return [style.transform, style.opacity, style.clipPath, style.visibility]
+            .join('|')
+            .replace(/-?\d+\.\d+/g, (value) => Number(value).toFixed(2))
+            .replace('matrix(1, 0, 0, 1, 0, 0)', 'none');
+        })
+        .join('\n'),
+    ANIMATED,
+  );

@@ -21,21 +21,28 @@ export function buildLeonidaScrub(wrapper: HTMLElement, env: MotionEnv): gsap.co
     return (row.offsetWidth / 2 - (cell.offsetLeft + cell.offsetWidth / 2)) * COMPRESSION;
   };
 
-  return gsap
-    .timeline({ defaults: { ease: 'none' }, scrollTrigger: scrubTrigger(wrapper, env) })
+  const timeline = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: scrubTrigger(wrapper, env),
+  });
+  timeline
     .fromTo(
       all('.leonida__cell'),
       { x: towardCentre },
       { x: 0, ease: 'power2.out', duration: 0.35 },
       0,
     )
-    .fromTo(all('.leonida__image'), { xPercent: -8 }, { xPercent: 8, duration: 0.2 }, 0.35)
-    .fromTo(
-      all('.leonida__names li'),
+    .fromTo(all('.leonida__image'), { xPercent: -8 }, { xPercent: 8, duration: 0.2 }, 0.35);
+  // One tween per name, not a stagger: a stagger only hides its first target before it starts.
+  all('.leonida__names li').forEach((name, index) => {
+    timeline.fromTo(
+      name,
       { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.1, stagger: 0.02 },
-      0.55,
-    )
+      { opacity: 1, y: 0, duration: 0.1 },
+      0.52 + index * 0.02,
+    );
+  });
+  return timeline
     .to(all('.leonida__cell[data-exit="fade"]'), { opacity: 0, duration: 0.1 }, 0.85)
     .fromTo(all('.leonida__night'), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
 }
