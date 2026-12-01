@@ -1,5 +1,97 @@
 import { expect, test } from '@playwright/test';
-import { scrollToScene, worstContrast } from './support.ts';
+import {
+  introDone,
+  pixelsAt,
+  scrollArrivalTo,
+  scrollToScene,
+  settled,
+  worstContrast,
+} from './support.ts';
+
+const OCEAN = [30, 159, 194];
+
+/** Corners of the viewport, just below the navigation bar. */
+async function corners(page: import('@playwright/test').Page) {
+  const { width, height } = page.viewportSize()!;
+  const top = 80;
+  return pixelsAt(page, [
+    [4, top],
+    [width - 5, top],
+    [4, height - 5],
+    [width - 5, height - 5],
+  ]);
+}
+
+test.describe('arrival scrub', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+  });
+
+  test('the letters leave the frame', async ({ page }) => {
+    await scrollArrivalTo(page, 0.5);
+    for (const pixel of await corners(page)) expect(pixel).not.toEqual(OCEAN);
+  });
+
+  test('arrives with both lines readable', async ({ page }) => {
+    await scrollToScene(page, 'descent');
+    await settled(page);
+    const opacities = await page.evaluate(() =>
+      ['#descent-heading', '.descent__copy p'].map((selector) => {
+        let opacity = 1;
+        for (let node = document.querySelector(selector); node; node = node.parentElement) {
+          opacity *= Number(getComputedStyle(node).opacity);
+        }
+        return opacity;
+      }),
+    );
+    expect(opacities).toEqual([1, 1]);
+    expect(await worstContrast(page, '#descent-heading')).toBeGreaterThanOrEqual(4.5);
+    expect(await worstContrast(page, '.descent__copy p')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('releases the pin', async ({ page }) => {
+    await scrollArrivalTo(page, 1);
+    await page.evaluate(() => window.scrollBy(0, 200));
+    const { stageBottom, next, height } = await page.evaluate(() => ({
+      stageBottom: document.querySelector('.arrival__stage')!.getBoundingClientRect().bottom,
+      next: document.querySelector('#protagonists')!.getBoundingClientRect().top,
+      height: window.innerHeight,
+    }));
+    expect(stageBottom).toBeCloseTo(height - 200, 0);
+    expect(next).toBeCloseTo(height - 200, 0);
+  });
+
+  test('scrolling back restores the hero', async ({ page }) => {
+    await scrollArrivalTo(page, 1);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settled(page);
+    const state = await page.evaluate(() => {
+      const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+      const transform = style('.hero__zoom').transform;
+      return {
+        zoom: transform === 'none' ? 1 : new DOMMatrix(transform).a,
+        hero: style('.hero').opacity,
+        copy: style('.descent__copy').opacity,
+      };
+    });
+    expect(state.zoom).toBe(1);
+    expect(state.hero).toBe('1');
+    expect(state.copy).toBe('0');
+  });
+
+  test('survives a resize mid-pin', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'resizes the desktop window');
+    await scrollArrivalTo(page, 0.5);
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await scrollArrivalTo(page, 0.5);
+    for (const pixel of await corners(page)) expect(pixel).not.toEqual(OCEAN);
+    await scrollArrivalTo(page, 0);
+    expect(
+      await page.evaluate(() => getComputedStyle(document.querySelector('.hero')!).opacity),
+    ).toBe('1');
+  });
+});
 
 test.describe('reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });

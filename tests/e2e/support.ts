@@ -69,3 +69,70 @@ export async function worstContrast(page: Page, selector: string): Promise<numbe
     { base64: shot.toString('base64'), textColor: color },
   );
 }
+
+/** Scrolls so that the arrival's scrub is at `progress` (0–1) and waits until it has caught up. */
+export async function scrollArrivalTo(page: Page, progress: number) {
+  await page.evaluate((value) => {
+    const wrapper = document.querySelector<HTMLElement>('.arrival')!;
+    const top = wrapper.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + value * (wrapper.offsetHeight - window.innerHeight));
+  }, progress);
+  await settled(page);
+}
+
+/** Waits until nothing in the arrival is moving any more (the scrub is smoothed). */
+export async function settled(page: Page) {
+  const snapshot = () =>
+    page.evaluate(() =>
+      [
+        '.hero__zoom',
+        '.hero',
+        '.hero__art',
+        '.descent__copy',
+        '.descent__skyline',
+        '.descent__sunset',
+      ]
+        .map((selector) => {
+          const style = getComputedStyle(document.querySelector(selector)!);
+          return `${style.transform}|${style.opacity}`;
+        })
+        .join(';'),
+    );
+  let previous = '';
+  await expect
+    .poll(
+      async () => {
+        const current = await snapshot();
+        const still = current === previous;
+        previous = current;
+        await page.waitForTimeout(150);
+        return still;
+      },
+      { timeout: 8_000 },
+    )
+    .toBe(true);
+}
+
+/** Colours (r, g, b) of the page's pixels at the given viewport points. */
+export async function pixelsAt(page: Page, points: readonly (readonly [number, number])[]) {
+  const shot = await page.screenshot();
+  return page.evaluate(
+    async ({ base64, at }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const scale = image.width / window.innerWidth;
+      return at.map(([x = 0, y = 0]) => [
+        ...context
+          .getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1)
+          .data.slice(0, 3),
+      ]);
+    },
+    { base64: shot.toString('base64'), at: points.map(([x, y]) => [x, y]) },
+  );
+}

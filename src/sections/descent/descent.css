@@ -19,6 +19,11 @@
   height: 100%;
 }
 
+.descent__skyline {
+  /* Taller than the scene, so it can drift upwards without showing an edge. */
+  height: 112%;
+}
+
 .descent__skyline img {
   object-fit: cover;
 }
