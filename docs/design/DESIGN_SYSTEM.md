@@ -11,10 +11,12 @@
 | `--color-magenta` | `#F0389A` | **Accent, interactive only** (focus ring, play button, hovers) | 4.94:1 on midnight; button text = midnight (4.94:1). Sand on magenta 3.29: **not allowed** for text |
 | `--color-ocean` | `#1E9FC2` | Scene-scoped: Leonida day | 5.85:1 on midnight |
 | `--color-purple` | `#7B4BF0` | Scene-scoped: nightlife glow, **decorative / ≥ 24 px text only** | 3.53:1 on midnight |
-| `--color-dusk` | `#5A2E6E` | Time-of-day ramp stop (19:15), decorative backgrounds | Sand on it: large text and UI backgrounds only until measured in Sprint 2 |
+| `--color-dusk` | `#5A2E6E` | Time-of-day ramp stop (19:15), decorative backgrounds | Sand on it 9.21:1 (measured in Sprint 2) |
 
 Time-of-day ramp (scroll-driven page background, interpolated by GSAP on one element):
 `16:00 #1E9FC2 → 17:30 #FF9A4D → 18:45 #FF7A93 → 19:15 #5A2E6E → 23:00 #0B1433 → 05:50 #FF9A4D (thin dawn band in finale only)`
+
+Text on the ramp: the brand ink (midnight or sand) that reads best. In the narrow mid-tone band where neither reaches 4.5:1 (the 18:45 → 19:15 blend), text uses pure black or white (`animation/sky.ts`).
 
 Scrims: `linear-gradient(to top, rgb(11 20 51 / .85), transparent 60%)`. Every text-over-image block must pass 4.5:1 against the darkest scrim stop, checked by axe and manually.
 
@@ -30,6 +32,8 @@ Scale (fluid with `clamp`, modular ratio ~1.333):
 `--text-h2: clamp(2.5rem, 1.6rem + 4vw, 6rem)`
 `--text-h1: clamp(4rem, 2rem + 10vw, 14rem)`
 `--text-mask: clamp(18rem, 10rem + 40vw, 60rem)` (VI mask)
+
+The hero `h1` uses `--text-h2`, so the title fits beside the VI window.
 
 Rules: no small all-caps labels; no single-word accent colouring inside headlines; UI labels in sentence case.
 
@@ -52,4 +56,4 @@ Rules: no small all-caps labels; no single-word accent colouring inside headline
 Focus: 3 px `--color-magenta` outline, 3 px offset, always visible on `:focus-visible`. Hover: underline offset shift or colour change only. Targets ≥ 44×44 px.
 
 ## Iconography
-Five inline SVG icons drawn in-house (play, pause, close, arrow-up, external). No icon library.
+Inline SVG icons drawn in-house (play, pause, close, arrow-up, arrow-down, external). No icon library.

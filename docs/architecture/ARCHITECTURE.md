@@ -9,7 +9,7 @@ A static single-page app (Vite build → `dist/`) served from a CDN. There is no
 │ assets-source/ (gitignored)        │     │ index.html (meta, preload LCP image + 2 fonts)    │
 │   official|original originals      │     │   └─ main.tsx                                     │
 │        │ scripts/optimize-images   │     │       └─ App                                      │
-│        ▼ (sharp)                   │     │           ├─ MotionProvider (gsap.matchMedia,     │
+│        ▼ (sharp)                   │     │           ├─ MotionProvider (motion mode,         │
 │ public/media/<set>/*.avif|webp|jpg │────▶│           │    reduced motion, Lenis flag)        │
 │ src/config/media.generated.ts      │     │           ├─ Nav / SkipLink                       │
 │   (typed: w,h,srcset,lqip,alt)     │     │           ├─ TimeOfDayBackdrop (1 scrubbed tween) │
@@ -22,11 +22,11 @@ A static single-page app (Vite build → `dist/`) served from a CDN. There is no
 ## Modules and responsibilities
 | Path | Responsibility |
 |------|----------------|
-| `src/app/` | `main.tsx`, `App.tsx`, `MotionProvider` (registers plugins once, owns the `gsap.matchMedia` and Lenis lifecycle). |
+| `src/app/` | `main.tsx`, `App.tsx`, `MotionProvider` (motion mode: OS setting + visitor toggle; will own the Lenis lifecycle). |
 | `src/sections/<scene>/` | One folder per scene: `Scene.tsx` (semantic markup), `scene.timeline.ts` (pure function building the GSAP timeline), `scene.css`. |
 | `src/components/` | Small shared pieces: `ResponsiveImage`, `MaskedType`, `SkipLink`, `Nav`, `Icon`, `ExternalLink`. No deeper taxonomy until something needs it. |
 | `src/animation/` | Shared helpers: `registerPlugins.ts`, `breakpoints.ts` (matchMedia conditions), `presets.ts` (eases/durations from tokens), `refresh.ts` (one debounced `ScrollTrigger.refresh` on font + image load). |
-| `src/hooks/` | `useSceneTimeline(scopeRef, build)` (wraps `useGSAP` + matchMedia branch), `usePrefersReducedMotion`. |
+| `src/hooks/` | `useSceneTimeline(scopeRef, build)` (wraps `useGSAP` + `gsap.matchMedia`), `useMediaQuery`, `useActiveScene`. |
 | `src/config/` | `scenes.ts` (order, ids, time-of-day, nav labels), `features.ts` (flags), `links.ts` (official URLs), `media.generated.ts` (generated, do not edit). |
 | `src/styles/` | `tokens.css` (`@theme`), `base.css`, `grain.css`. |
 | `src/utils/` | Pure math (`clamp`, `mapRange`, `lerpColor`). |

@@ -1,0 +1,117 @@
+.hero {
+  position: relative;
+  display: flex;
+  height: 100svh;
+  /* Low enough that the title stays on the first screen of short and landscape phones. */
+  min-height: 20rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: var(--nav-height) var(--gutter) var(--gutter);
+  color: var(--color-midnight);
+}
+
+.hero__art,
+.hero__art img,
+.hero__light,
+.hero__window,
+.hero__leak {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__art img {
+  object-fit: cover;
+}
+
+/* Warm late-afternoon light, seen through the letters. */
+.hero__light {
+  background: radial-gradient(60% 50% at 70% 25%, rgb(255 154 77 / 0.45), transparent 70%);
+}
+
+.masked-type__field {
+  fill: var(--color-ocean);
+}
+
+.hero__window {
+  transform-origin: 50% 42%;
+}
+
+.hero__window text {
+  font-family: var(--font-display);
+  font-size: min(80vw, 60svh);
+  font-weight: 900;
+}
+
+.hero__leak {
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgb(251 241 236 / 0.55) 50%,
+    transparent 65%
+  );
+  opacity: 0;
+}
+
+.hero__copy,
+.hero__cue {
+  position: relative;
+}
+
+.hero__copy h1 {
+  font-size: var(--text-h2);
+}
+
+/* Each line rises out of its own clipping box during the intro. */
+.hero__line {
+  overflow: clip;
+  padding-block: 0.08em;
+}
+
+.hero__cue {
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Three nudges (under five seconds), then still. */
+[data-motion='full'] .hero__cue svg {
+  animation: cue-nudge 1.4s ease-in-out 1.6s 3;
+}
+
+@keyframes cue-nudge {
+  50% {
+    transform: translateY(0.35em);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero__window text {
+    transform: translateX(14vw);
+  }
+
+  .hero__window {
+    transform-origin: 64% 42%;
+  }
+
+  .hero__cue {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--gutter);
+  }
+}
+
+/* Short landscape screens: the window moves beside the copy instead of behind it. */
+@media (max-height: 34rem) and (orientation: landscape) {
+  .hero__window text {
+    font-size: min(80vw, 50svh);
+    transform: translateX(26vw);
+  }
+
+  .hero__window {
+    transform-origin: 76% 42%;
+  }
+}

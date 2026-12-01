@@ -3,16 +3,16 @@
 Scene-by-scene timings (start/end/pin length) live in [SCROLL_EXPERIENCE_MAP](SCROLL_EXPERIENCE_MAP.md). This file holds the rules.
 
 ## Engine setup
-- `gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)` once in `animation/registerPlugins.ts`.
+- `gsap.registerPlugin(ScrollTrigger, useGSAP)` once in `animation/registerPlugins.ts`; SplitText joins in the first scene that needs it.
 - `ScrollTrigger.config({ ignoreMobileResize: true })`, which avoids refreshes from mobile URL-bar resizes.
 - `ScrollTrigger.normalizeScroll` is **not** used, because it would hijack native scroll.
-- One `gsap.matchMedia()` at provider level:
+- One `gsap.matchMedia()` per scene, created by `useSceneTimeline` with shared conditions (`animation/breakpoints.ts`):
   ```
   desktop: (min-width: 1024px) and (prefers-reduced-motion: no-preference)
   mobile:  (max-width: 1023.98px) and (prefers-reduced-motion: no-preference)
   reduce:  (prefers-reduced-motion: reduce)
   ```
-  Scenes read the active branch and build different timelines (distance, pin or no pin). `reduce` builds no ScrollTriggers.
+  Scenes read the active branch (`env.isDesktop`) and build different timelines (distance, pin or no pin). In reduced mode nothing is built, so there are no ScrollTriggers.
 - A manual "Reduce effects" toggle in the nav forces the `reduce` branch (for low-power devices and user choice). It is persisted in `localStorage`, which is not a cookie and does no tracking.
 
 ## Hierarchy rule — one focal motion per scene

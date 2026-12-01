@@ -1,0 +1,79 @@
+import { expect, test } from '@playwright/test';
+import { introDone } from './support.ts';
+
+const SIZES = [
+  [360, 740],
+  [375, 500],
+  [568, 320],
+  [740, 360],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1440, 900],
+  [1920, 1080],
+  [2560, 1440],
+] as const;
+
+for (const [width, height] of SIZES) {
+  test(`fits ${width}x${height} without overflow or collisions`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await introDone(page);
+
+    const report = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const visible = [
+        ...document.querySelectorAll('.site-nav a, .site-nav button, .hero__copy > *, .hero__cue'),
+      ]
+        .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.width > 0);
+      const bar = [box('.site-nav__wordmark'), box('.site-nav__scenes'), box('.site-nav > button')];
+      const title = box('.hero__copy h1');
+      const cue = box('.hero__cue');
+      // Text inside a <mask> has no layout box, so the letters are measured with the same font
+      // on a canvas and placed the way the stylesheet places them.
+      const letters = document.querySelector<SVGTextElement>('.hero__window text')!;
+      const style = getComputedStyle(letters);
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const ink = pen.measureText(letters.textContent);
+      const svg = box('.hero__window');
+      const centre = svg.left + svg.width / 2 + new DOMMatrix(style.transform).m41;
+      const middle = svg.top + svg.height * 0.42;
+      const halfHeight = (ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent) / 2;
+      const glyphs = {
+        left: centre - ink.width / 2,
+        right: centre + ink.width / 2,
+        top: middle - halfHeight,
+        bottom: middle + halfHeight,
+      };
+      return {
+        lettersUnderBar: glyphs.top < box('.site-nav').bottom,
+        lettersOverTitle: glyphs.bottom > title.top && glyphs.left < title.right,
+        scrollWidth: document.documentElement.scrollWidth,
+        offscreen: visible
+          .filter(({ rect }) => rect.left < 0 || rect.right > window.innerWidth + 0.5)
+          .map(({ element }) => element.textContent),
+        barOverlaps: bar.slice(1).some((rect, i) => rect.left < bar[i]!.right - 0.5),
+        titleUnderBar: title.top < box('.site-nav').bottom,
+        cueOverCopy: cue.top < box('.hero__copy').bottom && cue.left < title.right - 0.5,
+        windowWidth: [glyphs.left, glyphs.right],
+        firstScreenBottom: Math.max(box('.hero__copy').bottom, cue.bottom),
+      };
+    });
+
+    expect(report.scrollWidth).toBeLessThanOrEqual(width);
+    expect(report.offscreen).toEqual([]);
+    expect(report.barOverlaps).toBe(false);
+    expect(report.titleUnderBar).toBe(false);
+    expect(report.cueOverCopy).toBe(false);
+    expect(report.windowWidth[0]).toBeGreaterThanOrEqual(0);
+    expect(report.windowWidth[1]).toBeGreaterThan(report.windowWidth[0]!);
+    expect(report.windowWidth[1]).toBeLessThanOrEqual(width);
+    // Title, subtitle and cue are all visible before any scrolling.
+    expect(report.firstScreenBottom).toBeLessThanOrEqual(height);
+    expect(report.lettersUnderBar).toBe(false);
+    expect(report.lettersOverTitle).toBe(false);
+  });
+}
