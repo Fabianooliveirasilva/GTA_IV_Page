@@ -1,0 +1,11 @@
+import { expect, test } from '@playwright/test';
+import { introDone } from '../e2e/support.ts';
+
+test.describe('@visual hero', () => {
+  test('after the intro', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot('hero.png');
+  });
+});

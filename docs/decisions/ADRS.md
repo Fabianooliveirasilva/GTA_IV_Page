@@ -40,3 +40,6 @@ See RAG_AND_KNOWLEDGE_STRATEGY.
 
 ## ADR-0013 Hosting on Cloudflare Pages
 See DEPLOYMENT_PLAN. GitHub Pages is rejected because it has no header control.
+
+## ADR-0014 Motion system ownership (Sprint 2, S2-4 and S2-5)
+**Context:** `useGSAP` cleans up per component, and the nav must mark the active scene even in reduced mode, where no ScrollTriggers exist. **Decision:** `MotionProvider` only decides the mode. Each scene owns its `gsap.matchMedia` through `useSceneTimeline`, with shared conditions. The active scene comes from one IntersectionObserver. **Consequences:** Scenes are isolated and revert themselves, the nav spends no trigger budget, and there is one observer in addition to ScrollTrigger.

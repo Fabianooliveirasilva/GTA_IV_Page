@@ -1,0 +1,39 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { SCENES } from '../../src/config/scenes.ts';
+import { introDone, scrollToScene } from './support.ts';
+
+async function seriousViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  return results.violations
+    .filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''))
+    .map((violation) => ({
+      id: violation.id,
+      nodes: violation.nodes.map((node) => `${node.target.join(' ')}: ${node.failureSummary}`),
+    }));
+}
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test.describe(`motion: ${motion}`, () => {
+    test.use({ contextOptions: { reducedMotion: motion } });
+
+    test('has no serious accessibility violation at any scene', async ({ page }) => {
+      await page.goto('/');
+      if (motion === 'no-preference') await introDone(page);
+      for (const scene of SCENES) {
+        await scrollToScene(page, scene.id);
+        expect(await seriousViolations(page), scene.id).toEqual([]);
+      }
+    });
+  });
+}
+
+test('has no serious violation with the compact menu open', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'the menu is compact only on small screens');
+  await page.goto('/');
+  await introDone(page);
+  await page.getByRole('button', { name: 'Scenes' }).click();
+  expect(await seriousViolations(page)).toEqual([]);
+});

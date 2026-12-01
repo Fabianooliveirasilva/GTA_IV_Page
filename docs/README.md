@@ -1,6 +1,6 @@
 # Vice City — The Experience · Documentation Index
 
-Status: **Phase 2 in progress** (approved 2026-11-30). Sprint 1 verified locally, review gate pending.
+Status: **Phase 2 in progress** (approved 2026-11-30). Sprint 1 closed; Sprint 2 implemented locally (see DECISION_LOG), deviations approved, awaiting CI.
 
 | # | Document | Path |
 |---|----------|------|

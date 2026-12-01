@@ -19,8 +19,20 @@
 | Date | Build | Initial JS | CSS | Fonts (woff2) |
 |------|-------|-----------|-----|---------------|
 | 2026-11-30 | Sprint 1 shell, React only (no GSAP) | 69.35 KB | 3.19 KB | 78.65 KB (3 files) |
+| 2026-11-30 | Sprint 2 (hero, motion system, GSAP + ScrollTrigger) | 123.45 KB | 4.13 KB | 78.65 KB (3 files) |
+
+Lighthouse 13.6.0 spot run, Sprint 2, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
+
+| Preset | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |
+|--------|------|------|----------------|-----|-----|-----|-----|
+| Mobile (simulated) | 99 | 100 | 100 | 92 | 1.58 s | 0.011 | 93 ms |
+| Desktop | 100 | 100 | 100 | 92 | 0.21 s | 0.003 | 0 ms |
+
+Placeholder images are far lighter than real artwork, so LCP and transfer size must be measured again with the final set. SEO loses points because there is no `robots.txt` yet.
 
 **Open risk:** React already measures ~9 KB above its estimate. Adding the estimated GSAP core, ScrollTrigger, SplitText and Lenis (~57 KB) plus scene code (~15 KB) gives ~141 KB, over the 135 KB initial budget. Re-measure in Sprint 2 when GSAP is imported; decide at a review gate (candidates: load Lenis and SplitText lazily).
+
+**Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
 ## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
 Performance ≥ 90 mobile / ≥ 95 desktop · Accessibility ≥ 95 · Best Practices ≥ 95 · SEO ≥ 90.

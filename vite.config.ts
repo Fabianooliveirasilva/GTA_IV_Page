@@ -1,10 +1,11 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { heroPreload } from './scripts/media/preload-plugin.ts';
 import { pruneForeignMedia } from './scripts/media/vite-plugin.ts';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), pruneForeignMedia()],
+  plugins: [react(), tailwindcss(), heroPreload(), pruneForeignMedia()],
   test: {
     environment: 'jsdom',
     include: ['tests/{unit,integration}/**/*.test.{ts,tsx}'],
@@ -12,7 +13,13 @@ export default defineConfig({
     maxWorkers: 2,
     coverage: {
       provider: 'v8',
-      include: ['src/utils/**', 'src/config/**', 'scripts/media/**'],
+      include: [
+        'src/utils/**',
+        'src/config/**',
+        'src/animation/**',
+        'src/hooks/**',
+        'scripts/media/**',
+      ],
       exclude: ['src/config/media.generated.ts', 'src/config/media.types.ts'],
       thresholds: { lines: 90 },
     },

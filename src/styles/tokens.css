@@ -23,4 +23,5 @@
 :root {
   --section-pad: clamp(4rem, 10vh, 9rem);
   --gutter: clamp(1rem, 2vw, 2rem);
+  --nav-height: 3.5rem;
 }

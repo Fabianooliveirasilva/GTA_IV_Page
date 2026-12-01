@@ -68,6 +68,41 @@ Not yet verified: CI on GitHub.
 - **R2 fixed:** `MEDIA_SET` from `--set` or shell/CI only; `.env*` definitions and the old `VITE_MEDIA_SET` name are hard errors (unit tests, plus real CLI and `vite build` checks).
 - **R3 decided by owner:** repository stays **public** (supersedes L4). Official media stays untracked (`.gitignore` + CI guard); L1 still applies to any deployment.
 - R4–R6 open (nits).
+- **CI green:** GitHub Actions run 46555397438 on `4269111` (push to `main`): media guard, `npm ci`, audit, format, lint, typecheck, test+coverage and build all succeeded. **Sprint 1 closed.**
+
+## Sprint 2 (2026-11-30)
+
+### Deviations from the specs — **approved by the owner on 2026-11-30** (specs updated, ADR-0014)
+| ID | Deviation | Spec says | Reason |
+|----|-----------|-----------|--------|
+| S2-1 | Text falls back to black/white where neither brand ink reaches 4.5:1 | Brand colours only (DESIGN_SYSTEM) | The 18:45 → 19:15 blend dropped to 4.48:1 or lower |
+| S2-2 | Hero title lines rise as two wrapper elements, without SplitText | SplitText lines (SCROLL_EXPERIENCE_MAP) | Two fixed lines; SplitText not needed yet (bundle) |
+| S2-3 | Scroll cue nudges three times and stops | Pulses until first scroll | Motion ends under 5 s without a scroll listener |
+| S2-4 | Active scene in the nav comes from one IntersectionObserver | Shared scene triggers, no extra observers | Works in reduced mode (0 triggers); uses no trigger budget |
+| S2-5 | `gsap.matchMedia` per scene inside `useSceneTimeline`; context has no `isDesktop`; builders return nothing | One provider-level matchMedia; `buildTimeline` returns a timeline or `null` | `useGSAP` owns cleanup per scene |
+| S2-6 | `MaskedType` is `{ text, className }`; artwork is a sibling layer under it | `{ text, media, as }` | The artwork stays an ordinary, preloadable `<img>` |
+| S2-7 | CI runs browser tests on Chromium (desktop + Pixel 7); visual baselines run locally only | 3 browsers; Linux CI baselines (TEST_STRATEGY) | Full matrix is Sprint 6; CI baselines must be generated on CI |
+| S2-8 | Extra `arrow-down` icon; hero `h1` uses the `h2` size | Five icons (DESIGN_SYSTEM) | Scroll cue; title must fit beside the VI window |
+
+### Defects found while verifying (each had a failing test first)
+- Short and landscape screens: title and cue were below the first screen (content ended at 528 px on a 360 px viewport).
+- 568×320: the VI letters crossed the title.
+- The layout test's "letters fit the screen" check was vacuous (text inside `<mask>` measures 0×0); it now measures the glyphs on a canvas.
+- Sky blend contrast below 4.5:1 (S2-1).
+
+### Evidence (local, 2026-11-30)
+- `npm run check` passed: 89/89 tests in 15 files, coverage 96.13% lines, build; initial JS 123.45 KB gzip.
+- `npx playwright test`: 35 passed, 11 skipped by design (desktop-only or mobile-only cases), including 2 visual comparisons.
+- `npm audit --audit-level=high`: 0 vulnerabilities.
+- Lighthouse spot run: see PERFORMANCE_PLAN.
+- Screenshots reviewed: desktop, mobile, reduced motion, open menu, landscape, focus ring.
+- Review: self-review by the implementing agent only (single-agent rule); the next Opus gate is after Sprint 3.
+- **Not yet verified:** CI on GitHub, including the new `browser` job (not pushed); Firefox, WebKit and real devices; legibility over real artwork.
+
+### Open (minor)
+- The compact scene menu closes on link choice or Escape, not on an outside click or focus leaving it.
+- No `robots.txt` (Sprint 7).
+- With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
 
 ## Phase 1 review gate (Opus, 2026-11-30) — findings
 1. **Fixed:** the desktop pinned distance (3×150vh + vehicles track ≈ 650vh) exceeded the 450vh budget. Pins are now 120vh and the vehicles track is 5×60vw (≈200vh), for ~560vh. The budget is set to ≤ 600vh D in all three docs.

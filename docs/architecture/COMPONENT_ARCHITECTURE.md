@@ -3,7 +3,7 @@
 ## Tree
 ```
 <App>
-  <MotionProvider>                 context: { mode: 'full'|'reduced', isDesktop, lenis? }
+  <MotionProvider>                 context: { mode: 'full'|'reduced', systemReduced, toggle, lenis? }
     <SkipLink href="#main" />
     <Nav scenes={scenes} />        <header><nav aria-label="Scenes">
     <TimeOfDayBackdrop />          fixed, aria-hidden, 1 scrubbed color tween over the whole page
@@ -24,12 +24,12 @@
 | Component | Props (TS) | Notes |
 |-----------|------------|-------|
 | `ResponsiveImage` | `{ media: MediaKey; sizes: string; priority?: boolean; className? }` | `<picture>` AVIF→WebP→JPEG; `width/height` from manifest; LQIP as CSS background; `loading="lazy"` + `decoding="async"` unless `priority` (then `fetchpriority="high"`). Alt text from manifest; `alt=""` for decorative layers. |
-| `MaskedType` | `{ text: string; media: MediaKey; as?: 'h1'|'h2' }` | SVG `<mask>`/CSS `mask` letterforms over an image. Real text remains in the DOM for SR/SEO. |
-| `Nav` | `{ scenes: SceneConfig[] }` | Anchor links with time-of-day labels; `aria-current` tracked by **one** ScrollTrigger per scene sharing the scene's trigger (no extra observers). |
+| `MaskedType` | `{ text: string; className? }` | A solid field with SVG `<mask>` letterforms cut out; the artwork is a sibling layer underneath. Decorative: real text remains in the DOM for SR/SEO. |
+| `Nav` | `{ scenes: SceneConfig[] }` | Anchor links with time-of-day labels; `aria-current` follows one IntersectionObserver (`useActiveScene`). |
 | `SkipLink` | — | First focusable element. |
 | `LazyScene` | `{ id: SceneId }` | Reserves `min-height` from config; mounts on proximity; calls `refresh()` after mount. |
 | `TrailerPlayer` | `{ videoId: string; poster: MediaKey; title: string }` | Facade button → iframe `youtube-nocookie.com/embed/<id>?autoplay=1`; focus moves to iframe; Escape/close returns focus. |
-| `Icon` | `{ name: 'play'|'pause'|'close'|'arrow-up'|'external' }` | Inline SVG, `aria-hidden`. |
+| `Icon` | `{ name: 'play'|'pause'|'close'|'arrow-up'|'arrow-down'|'external' }` | Inline SVG, `aria-hidden`. |
 | `ExternalLink` | anchor props | Enforces `target="_blank" rel="noopener noreferrer"` + visually hidden "(opens in new tab)". |
 
 ## Scene contract
@@ -38,7 +38,7 @@
 interface SceneModule {
   id: SceneId;                         // 'hero' | 'descent' | ...
   Component: React.FC;                 // semantic, complete markup
-  buildTimeline(scope: HTMLElement, env: MotionEnv): gsap.core.Timeline | null; // null when reduced
+  buildTimeline(scope: HTMLElement, env: MotionEnv): void; // module-level; never called when reduced
 }
 ```
 Each `Scene.tsx` calls `useSceneTimeline(ref, buildTimeline)`. The hook owns the `useGSAP({ scope })` call and the matchMedia branch, and returns nothing. Scenes never touch `window.scroll*`.

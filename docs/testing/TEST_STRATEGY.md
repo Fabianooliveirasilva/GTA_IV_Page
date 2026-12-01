@@ -14,7 +14,7 @@ Principles: tests are written before or alongside the code (TDD for logic), and 
 | Security | `npm audit`, CSP check | | CI audit; E2E asserts no `securitypolicyviolation` events against the production headers (served by a local preview with the `_headers` file applied) |
 
 ## Test data
-The `placeholder` media set is used in CI and for visual baselines. Real official media is used only for local manual QA. Visual baselines are committed per OS (Linux CI is the reference).
+The `placeholder` media set is used in CI and for visual baselines. Real official media is used only for local manual QA. Visual baselines are committed per OS (Linux CI is the reference). Until CI baselines exist (Sprint 6), visual tests run locally only and CI runs the browser tests on Chromium (desktop + Pixel 7).
 
 ## Coverage target
 Utils, config and hooks: ≥ 90% lines. Components: behaviour-focused, no snapshot spam. Overall: no blanket % gate, because animation code is verified by E2E and visual tests.
