@@ -1,0 +1,44 @@
+# Vice City — The Experience (GTA VI fan cinematic scroll page)
+
+Unofficial fan project. Not affiliated with Rockstar Games / Take-Two.
+
+## Status
+Phase 2 authorized 2026-11-30 (L1–L5 approved, see `docs/decisions/DECISION_LOG.md`).
+Sprint 1 (Foundation): implemented and locally verified; review gate passed with conditions; R1–R3 resolved, CI result pending, see DECISION_LOG. Roadmap: `docs/delivery/IMPLEMENTATION_ROADMAP.md`.
+
+## Working model
+- **Single agent** (this session). Do not spawn subagents or create `.claude/agents/*`. Load skills on demand (see `docs/tooling/SKILLS_AUDIT.md`).
+- Implementation runs on **Sonnet**. Opus is used for review gates (end of Sprints 1, 3, 5, 7) and for architectural changes.
+- Never silently change an approved decision: propose it, get approval, then log it in `docs/decisions/DECISION_LOG.md` (+ ADR).
+- Evidence rule: never claim a test/score passed without running it in this session.
+
+## Where the truth lives
+| Topic | File |
+|-------|------|
+| Versions / deps | `docs/security/DEPENDENCY_AUDIT.md` |
+| Tokens (color, type, space, motion) | `docs/design/DESIGN_SYSTEM.md` |
+| Scene timings / pins / triggers | `docs/animation/SCROLL_EXPERIENCE_MAP.md` |
+| Animation rules | `docs/animation/ANIMATION_SPECIFICATION.md` |
+| Module layout | `docs/architecture/ARCHITECTURE.md` |
+| Budgets | `docs/performance/PERFORMANCE_PLAN.md` |
+| Asset legal rules | `docs/assets/ASSET_LICENSE_AND_ATTRIBUTION.md` |
+| Tests / AC | `docs/testing/` |
+
+## Guardrails
+- TypeScript is pinned at **6.0.3** (TS 7 breaks typescript-eslint). Exact versions only.
+- Check GSAP/Vite/Tailwind APIs against current docs (Context7 or the gsap skills), not memory.
+- Motion: transform/opacity only; everything inside `gsap.matchMedia` + `useGSAP`; ≤ 20 ScrollTriggers; reduced mode = 0 triggers; hero image never starts hidden.
+- Assets: never hotlink, never commit `assets-source/` or `public/media/official/`; never redraw the GTA VI logo or generate character likenesses; never host trailer video or music.
+- No third-party scripts, trackers or cookies. No `dangerouslySetInnerHTML`.
+- Machine has 5.5 GB RAM: run Playwright with `--workers=1` and Chromium locally.
+
+## Commands
+```
+npm run dev            # dev server (builds media first)
+npm run check          # full gate: format, lint, typecheck, test+coverage, build
+npm run media          # responsive images + manifest for MEDIA_SET (default placeholder)
+npm test               # Vitest
+```
+Choose the set only in the shell/CI (`MEDIA_SET=original npm run build`); `.env*` definitions are rejected.
+First placeholder media run takes ~60 s on this machine; later runs ~1.5 s (hash cache).
+Packages are installed in the sprint that first uses them (see DEPENDENCY_AUDIT).

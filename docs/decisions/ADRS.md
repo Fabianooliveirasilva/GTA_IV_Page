@@ -1,0 +1,42 @@
+# Architecture Decision Records
+
+Each ADR: context → decision → consequences.
+
+## ADR-0001 Static SPA with React + Vite
+**Context:** One page, no data or auth, and the brief fixes React. **Decision:** React 19 SPA built by Vite 8 to static files. SEO meta lives in `index.html` with a `<noscript>` summary. **Consequences:** No SSR, so the first paint depends on JS for the scenes. This is mitigated by the static meta, the preloaded hero and small initial JS. Next.js/Astro were rejected: server and routing features are unused.
+
+## ADR-0002 GSAP + ScrollTrigger + SplitText via useGSAP
+**Context:** The page needs scrubbed, pinned, reversible timelines that work across browsers. **Decision:** One timeline-builder per scene, created inside `gsap.matchMedia()` and React `useGSAP` scope. **Consequences:** Cleanup is automatic, and the breakpoint and reduced-motion branches are explicit. CSS scroll-driven animations are not used (pin parity, Firefox).
+
+## ADR-0003 Lenis conditional
+**Context:** Smooth scroll adds polish, but it can harm accessibility, mobile behaviour and INP. **Decision:** Desktop `pointer: fine` only, `syncTouch: false`, off under reduced motion, behind a feature flag. It is wired by the official pattern (`lenis.on('scroll', ScrollTrigger.update)`, GSAP ticker drives `raf`, `lagSmoothing(0)`). **Keep criteria (Sprint 3):** keyboard scrolling, anchors, find-in-page and focus scrolling all work, and INP/long frames are no worse than native. Otherwise remove it.
+
+## ADR-0004 No WebGL
+**Context:** Masks, parallax and grading need no 3D. **Decision:** No Three.js/R3F/shaders/canvas. **Consequences:** −150 KB+ JS, lower GPU and battery cost. Revisit only for a specific effect CSS can't do.
+
+## ADR-0005 Tailwind 4 + per-scene CSS
+**Decision:** Tokens in `@theme` (single source), utilities for layout and type, and plain CSS files for complex scene compositions (masks, clip-paths). **Consequences:** No runtime CSS, and tokens are shared with GSAP via CSS variables.
+
+## ADR-0006 TypeScript 6.0.3
+**Context:** `typescript@7.0.2` is current. The typescript-eslint 8.74 peer range is `>=4.8.4 <6.1.0`. **Decision:** Pin 6.0.3 with strict mode. **Revisit** when typescript-eslint supports 7.
+
+## ADR-0007 Switchable media sets
+**Context:** Asset usage rights are unverified (L1). **Decision:** `MEDIA_SET` (renamed from `VITE_MEDIA_SET` in review R2) selects a generated manifest: `official` (local only, gitignored), `original` (licensed/CC0 + our own art), or `placeholder` (CI). **Consequences:** A legal pivot is a config change, and CI never touches copyrighted files.
+
+## ADR-0008 Trailer facade
+**Decision:** A poster plus a button. On activation, insert a `youtube-nocookie.com` iframe with `autoplay=1`, `title`, and focus management. **Consequences:** No third-party traffic before consent, no hosted video, and a small CSP surface (`frame-src` only).
+
+## ADR-0009 Single agent
+**Decision (owner):** One agent, the main session, using skills. Independence is provided by Opus review gates. **Consequences:** Lower token cost and no context duplication, but weaker independence. That is mitigated by checklist-driven, evidence-based gates.
+
+## ADR-0010 No RAG
+See RAG_AND_KNOWLEDGE_STRATEGY.
+
+## ADR-0011 sharp build script
+**Decision:** An explicit script with content-hash caching emits the variants and a typed manifest (dimensions, LQIP, alt). **Consequences:** Dev starts fast, nothing is processed on every build, and the dimensions in the manifest give a CLS-free layout.
+
+## ADR-0012 Fonts
+**Decision:** Big Shoulders Display Variable (display/UI) and Instrument Serif (editorial/body), self-hosted via Fontsource, latin subset, 2 preloads. **Consequences:** No third-party font requests, and the type has a distinct personality without mimicking Rockstar's proprietary lettering.
+
+## ADR-0013 Hosting on Cloudflare Pages
+See DEPLOYMENT_PLAN. GitHub Pages is rejected because it has no header control.

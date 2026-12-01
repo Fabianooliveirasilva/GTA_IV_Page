@@ -1,0 +1,51 @@
+@layer base {
+  body {
+    background: var(--color-midnight);
+    color: var(--color-sand);
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-magenta);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .scene-shell {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--section-pad) var(--gutter);
+  }
+
+  .site-footer {
+    background: var(--color-asphalt);
+    padding: var(--section-pad) var(--gutter);
+  }
+
+  .site-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .site-link:hover {
+    text-underline-offset: 0.35em;
+  }
+}

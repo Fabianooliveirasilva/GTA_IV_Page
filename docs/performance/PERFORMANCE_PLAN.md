@@ -1,0 +1,39 @@
+# Performance Plan (budgets are authoritative here)
+
+## Budgets (compressed sizes, gzip for JS/CSS; enforced by Lighthouse CI + a bundle-size check)
+| Item | Budget | Basis (estimates; re-baselined after Sprint 1 build) |
+|------|--------|-------------------------------------------------------|
+| Initial JS | ≤ 135 KB | react+react-dom ~60, gsap core ~28, ScrollTrigger ~18, SplitText ~6, app shell + scenes 01–02 ~15, Lenis ~5 |
+| Total JS (all chunks) | ≤ 180 KB | + lazy scenes 03–08 |
+| CSS | ≤ 25 KB | Tailwind v4 purged + scene CSS |
+| Fonts | ≤ 130 KB total, 2 preloaded files | latin subset woff2 (display variable + serif regular) |
+| LCP image (hero) | ≤ 220 KB desktop / ≤ 120 KB mobile (AVIF) | 2560 w / 1080 w |
+| Any single image | ≤ 350 KB | |
+| Initial transfer (before scroll) | ≤ 750 KB desktop / ≤ 450 KB mobile | |
+| Full scroll transfer | ≤ 6 MB desktop / ≤ 3.5 MB mobile | |
+| ScrollTriggers | ≤ 20 (planned: 14) | see SCROLL_EXPERIENCE_MAP |
+| Pinned distance | ≤ 600vh D / ≤ 200vh M | planned ~560vh D (3×120 + vehicles ~200), 200vh M |
+| Animated elements in a scene at once | ≤ 12 | |
+
+## Measured baselines (gzip)
+| Date | Build | Initial JS | CSS | Fonts (woff2) |
+|------|-------|-----------|-----|---------------|
+| 2026-11-30 | Sprint 1 shell, React only (no GSAP) | 69.35 KB | 3.19 KB | 78.65 KB (3 files) |
+
+**Open risk:** React already measures ~9 KB above its estimate. Adding the estimated GSAP core, ScrollTrigger, SplitText and Lenis (~57 KB) plus scene code (~15 KB) gives ~141 KB, over the 135 KB initial budget. Re-measure in Sprint 2 when GSAP is imported; decide at a review gate (candidates: load Lenis and SplitText lazily).
+
+## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
+Performance ≥ 90 mobile / ≥ 95 desktop · Accessibility ≥ 95 · Best Practices ≥ 95 · SEO ≥ 90.
+Core Web Vitals (lab): LCP ≤ 2.5 s mobile, CLS ≤ 0.05, TBT ≤ 200 ms. Field INP target ≤ 200 ms (checked manually in DevTools on a 4× CPU throttle).
+Runtime: scrolling through every scene with a 4× CPU throttle shows **no long animation frames > 50 ms** in the Performance panel except at chunk mount.
+
+## Techniques
+- LCP image preloaded and visible at first paint. The intro does not hide it (ARCHITECTURE rule 4).
+- Code-split scenes 03–08; GSAP plugins only in the main chunk (shared).
+- `content-visibility: auto` with `contain-intrinsic-size` on **non-pinned** off-screen scenes (07, 08) only, with an exact `contain-intrinsic-size` so the trigger positions of later scenes do not shift. Not on pinned or scroll-scrubbed scenes. Verify with the trigger-position E2E test.
+- No permanent `will-change`; transforms/opacity only (ANIMATION_SPECIFICATION).
+- Fonts: `font-display: swap`, metric-matched fallback (`size-adjust`) to keep CLS 0; refresh ScrollTrigger after `document.fonts.ready`.
+- Reduced-effects mode: auto-suggested when `navigator.hardwareConcurrency ≤ 4` **and** `deviceMemory ≤ 4` (where supported). It is never forced: the user decides.
+
+## Measurement discipline
+Scores are recorded as-is, with the Lighthouse JSON stored in `docs/performance/reports/`. No budget or test is weakened to pass. A miss is a failing gate.

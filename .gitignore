@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Media: sources and generated output are never tracked (see docs/assets)
+assets-source/
+public/media/
+src/config/media.generated.ts
+
+# Reports
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Local
+.env
+.env.*
+.claude/settings.local.json

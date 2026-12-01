@@ -1,0 +1,26 @@
+/* Values are defined in docs/design/DESIGN_SYSTEM.md; `static` keeps every variable for GSAP. */
+@theme static {
+  --color-midnight: #0b1433;
+  --color-asphalt: #1c1a29;
+  --color-sand: #fbf1ec;
+  --color-sunset: #ff7a93;
+  --color-orange: #ff9a4d;
+  --color-magenta: #f0389a;
+  --color-ocean: #1e9fc2;
+  --color-purple: #7b4bf0;
+  --color-dusk: #5a2e6e;
+
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+
+  --text-body: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  --text-lead: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --text-h2: clamp(2.5rem, 1.6rem + 4vw, 6rem);
+  --text-h1: clamp(4rem, 2rem + 10vw, 14rem);
+  --text-mask: clamp(18rem, 10rem + 40vw, 60rem);
+}
+
+:root {
+  --section-pad: clamp(4rem, 10vh, 9rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+}

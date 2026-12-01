@@ -1,0 +1,8 @@
+dist
+coverage
+public/media
+assets-source
+src/config/media.generated.ts
+package-lock.json
+docs
+CLAUDE.md

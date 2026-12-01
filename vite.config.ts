@@ -1,0 +1,20 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+import { pruneForeignMedia } from './scripts/media/vite-plugin.ts';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), pruneForeignMedia()],
+  test: {
+    environment: 'jsdom',
+    include: ['tests/{unit,integration}/**/*.test.{ts,tsx}'],
+    setupFiles: ['./tests/setup.ts'],
+    maxWorkers: 2,
+    coverage: {
+      provider: 'v8',
+      include: ['src/utils/**', 'src/config/**', 'scripts/media/**'],
+      exclude: ['src/config/media.generated.ts', 'src/config/media.types.ts'],
+      thresholds: { lines: 90 },
+    },
+  },
+});

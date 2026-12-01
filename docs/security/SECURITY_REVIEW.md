@@ -1,0 +1,37 @@
+# Security Review (design-time)
+
+## Threat surface
+A static site. No backend, no forms, no auth, no secrets, no cookies. Remaining risks: the supply chain, third-party embeds, header misconfiguration, unsafe HTML, and legal/IP exposure (covered in the licence doc).
+
+| Risk | Mitigation |
+|------|------------|
+| Malicious/compromised npm package | Minimal deps (see DEPENDENCY_AUDIT), exact pins + lockfile, `npm ci`, `npm audit --audit-level=high` in CI, Dependabot weekly, review of the `postinstall` scripts of new deps (only `sharp`, `@tailwindcss/oxide`, `esbuild`/`rolldown` binaries expected). |
+| XSS | No `dangerouslySetInnerHTML`, no `innerHTML` from data; content is static TS constants. Enforced by an ESLint `no-restricted-syntax` rule. |
+| Third-party script injection | Zero third-party scripts. YouTube is an iframe loaded only on click. |
+| Clickjacking | `frame-ancestors 'none'` + `X-Frame-Options: DENY`. |
+| Reverse tabnabbing | `ExternalLink` enforces `rel="noopener noreferrer"`. |
+| Privacy | No analytics or cookies. YouTube via `youtube-nocookie.com` only after click, and a note under the player says that playing loads YouTube. |
+| Secrets | None exist. `.env*` is gitignored anyway; `MEDIA_SET` is not secret. |
+| Leaking copyrighted source files via repo | `assets-source/` and `public/media/official/` are gitignored, and a CI check fails if any file under `official/` is tracked. |
+
+## Content Security Policy (served as an HTTP header by the host)
+```
+default-src 'self';
+script-src 'self';
+style-src 'self';
+img-src 'self' data:;
+font-src 'self';
+connect-src 'self';
+frame-src https://www.youtube-nocookie.com;
+media-src 'none';
+object-src 'none';
+base-uri 'self';
+form-action 'none';
+frame-ancestors 'none';
+upgrade-insecure-requests
+```
+Notes: GSAP and React write styles via CSSOM (`element.style`), which CSP `style-src` does not block. `data:` in `img-src` covers the LQIP. If Vite emits any inline style or script in the production HTML, we fix the build rather than add `'unsafe-inline'`. This is verified in Sprint 6 with zero CSP violations in the console.
+
+## Other headers
+`Strict-Transport-Security: max-age=63072000; includeSubDomains` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()` · `Cross-Origin-Opener-Policy: same-origin`.
+Cache: `/assets/*` and `/media/*` → `public, max-age=31536000, immutable`. `index.html` → `no-cache`.
