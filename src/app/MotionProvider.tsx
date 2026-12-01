@@ -1,5 +1,11 @@
-import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { QUERIES } from '../animation/breakpoints.ts';
+import {
+  SMOOTH_SCROLL_QUERY,
+  smoothScrollWanted,
+  startSmoothScroll,
+} from '../animation/smoothScroll.ts';
+import { FEATURES } from '../config/features.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
 import { MotionContext, type MotionMode, type MotionState } from './motion-context.ts';
 
@@ -37,6 +43,28 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const systemReduced = useMediaQuery(QUERIES.reduce);
   const [userReduced, setUserReduced] = useState(readPreference);
   const mode = systemReduced || userReduced ? 'reduced' : 'full';
+  const finePointerDesktop = useMediaQuery(SMOOTH_SCROLL_QUERY);
+  const smooth = smoothScrollWanted({
+    flag: FEATURES.smoothScroll,
+    search: window.location.search,
+    mode,
+    finePointerDesktop,
+  });
+
+  // Lenis is a separate chunk, requested only when smoothing is wanted.
+  useEffect(() => {
+    if (!smooth) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void startSmoothScroll().then((dispose) => {
+      if (cancelled) dispose();
+      else stop = dispose;
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [smooth]);
 
   const state = useMemo<MotionState>(
     () => ({

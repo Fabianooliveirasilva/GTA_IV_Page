@@ -108,6 +108,17 @@ Not yet verified: CI on GitHub.
 ## Sprint 3 (started 2026-12-01)
 The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
 
+### Lenis A/B (ADR-0003, measured 2026-12-01)
+Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (≈ 5,000 px), Chromium desktop 1440×900, 4× CPU throttle, long animation frames over 50 ms, three runs each, placeholder media:
+
+| | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Native | 0 | 0 | 1 (53 ms) |
+| `?smooth=1` | 0 | 0 | 0 |
+
+No measurable difference, so the keep criterion "no worse than native" holds on this test. Keyboard (PageDown, Space, Tab focus), nav and skip-link anchors, the scenes' end states, reduced motion (no chunk requested) and the no-parameter case (no chunk requested) pass in `tests/e2e/smooth.spec.ts`. **Not checked by a machine:** find-in-page and the feel of the scroll, which the owner should try with `?smooth=1`. The flag `FEATURES.smoothScroll` stays `false`; turning it on is the owner's call.
+Note: the `lenis.on('scroll', ScrollTrigger.update)` call is redundant in this setup (ScrollTrigger already follows the native scroll events Lenis produces); it stays because it is the documented pattern.
+
 ## Phase 1 review gate (Opus, 2026-11-30) — findings
 1. **Fixed:** the desktop pinned distance (3×150vh + vehicles track ≈ 650vh) exceeded the 450vh budget. Pins are now 120vh and the vehicles track is 5×60vw (≈200vh), for ~560vh. The budget is set to ≤ 600vh D in all three docs.
 2. **Fixed:** `content-visibility: auto` on scene 05 (scroll-scrubbed) could shift the trigger positions of later scenes. It is now limited to 07–08 with an exact intrinsic size, plus an E2E check.
