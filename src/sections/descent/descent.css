@@ -1,0 +1,38 @@
+.descent {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) var(--gutter);
+  color: var(--color-sand);
+}
+
+.descent__skyline,
+.descent__skyline img,
+.descent__sunset {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.descent__skyline img {
+  object-fit: cover;
+}
+
+/* Warm light over the skyline, below the text scrim. */
+.descent__sunset {
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(255 154 77 / 0.55), transparent 65%);
+}
+
+/* The text carries its own midnight scrim, so contrast holds over any image. */
+.descent__copy {
+  position: relative;
+  max-width: 40rem;
+  padding: 1.25rem 1.5rem;
+  background: rgb(11 20 51 / 0.8);
+}

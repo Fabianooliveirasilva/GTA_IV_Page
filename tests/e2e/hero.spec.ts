@@ -21,7 +21,7 @@ test('shows the artwork from the first paint and downloads it once', async ({ pa
     if (request.url().includes('/hero.art')) hero.push(request.url());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const artwork = page.locator('#hero img');
+  const artwork = page.locator('section.hero img');
   await artwork.waitFor({ state: 'visible' });
 
   const lowestOpacity = await artwork.evaluate((image) => {
@@ -40,7 +40,7 @@ test('shows the artwork from the first paint and downloads it once', async ({ pa
 
 test('lets the visitor scroll during the intro, which then completes', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#hero h1').waitFor();
+  await page.locator('.hero h1').waitFor();
   await page.keyboard.press('PageDown');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await introDone(page);
@@ -48,7 +48,7 @@ test('lets the visitor scroll during the intro, which then completes', async ({ 
 
 test('finishes the intro within its time budget', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#hero h1').waitFor();
+  await page.locator('.hero h1').waitFor();
   const started = Date.now();
   await introDone(page);
   // 1.6 s of animation plus slack for a busy test machine.
@@ -111,7 +111,7 @@ test.describe('reduced motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
     await expect(page.locator('.sky')).toBeHidden();
     await expect(page.locator('#nightlife')).toHaveCSS('background-color', 'rgb(11, 20, 51)');
-    await expect(page.locator('#hero .hero__window')).toHaveCSS('transform', 'none');
+    await expect(page.locator('.hero .hero__window')).toHaveCSS('transform', 'none');
     await expect(page.getByRole('button', { name: 'Reduce effects' })).toBeDisabled();
   });
 });

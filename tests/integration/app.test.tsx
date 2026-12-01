@@ -7,8 +7,21 @@ import { SCENES } from '../../src/config/scenes.ts';
 describe('App shell', () => {
   it('renders the eight scenes in order inside the main landmark', () => {
     render(<App />);
-    const sections = within(screen.getByRole('main')).getAllByRole('region');
-    expect(sections.map((section) => section.id)).toEqual(SCENES.map((scene) => scene.id));
+    const main = screen.getByRole('main');
+    const regions = within(main).getAllByRole('region');
+    expect(regions.map((region) => region.getAttribute('aria-labelledby'))).toEqual(
+      SCENES.map((scene) => `${scene.id}-heading`),
+    );
+    // Every scene id is an anchor target, in page order.
+    const anchors = SCENES.map((scene) => main.querySelector(`#${scene.id}`)!);
+    anchors.forEach((anchor, index) => {
+      expect(anchor).not.toBeNull();
+      const next = anchors[index + 1];
+      if (next)
+        expect(
+          anchor.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+    });
   });
 
   it('labels every scene with its heading', () => {

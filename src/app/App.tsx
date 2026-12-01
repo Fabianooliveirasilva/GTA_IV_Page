@@ -4,11 +4,11 @@ import { SiteFooter } from '../components/SiteFooter.tsx';
 import { SkipLink } from '../components/SkipLink.tsx';
 import { TimeOfDayBackdrop } from '../components/TimeOfDayBackdrop.tsx';
 import { SCENES } from '../config/scenes.ts';
-import { Hero } from '../sections/hero/Hero.tsx';
+import { Arrival } from '../sections/arrival/Arrival.tsx';
 import { MotionProvider } from './MotionProvider.tsx';
 
 export function App() {
-  const [hero, ...scenes] = SCENES;
+  const [hero, descent, ...scenes] = SCENES;
 
   return (
     <MotionProvider>
@@ -16,7 +16,7 @@ export function App() {
       <Nav scenes={SCENES} />
       <TimeOfDayBackdrop scenes={SCENES} />
       <main id="main" tabIndex={-1}>
-        <Hero scene={hero!} />
+        <Arrival hero={hero!} descent={descent!} />
         {scenes.map((scene) => (
           <SceneShell key={scene.id} scene={scene} />
         ))}
