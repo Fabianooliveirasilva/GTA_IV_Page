@@ -168,3 +168,63 @@ test.describe('protagonists', () => {
     });
   }
 });
+
+test.describe('leonida', () => {
+  const PARTS = ['.leonida__cell', '.leonida__image', '.leonida__names li'];
+
+  for (const [width, height] of [
+    [360, 740],
+    [1440, 900],
+  ] as const) {
+    test(`postcard fits ${width}x${height} with readable names`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await introDone(page);
+      await scrollToScene(page, 'leonida');
+      await settled(page, PARTS);
+
+      const names = page.locator('.leonida__names li');
+      await expect(names).toHaveCount(6);
+      for (let i = 0; i < 6; i++) {
+        await expect(names.nth(i)).toBeInViewport();
+        await expect(names.nth(i)).toHaveCSS('opacity', '1');
+        expect(
+          await worstContrast(page, `.leonida__names li:nth-child(${i + 1})`),
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+
+      const report = await page.evaluate(() => {
+        const rect = (element: Element) => element.getBoundingClientRect();
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 0.5 &&
+          a.right > b.left + 0.5 &&
+          a.top < b.bottom - 0.5 &&
+          a.bottom > b.top + 0.5;
+        const boxes = [...document.querySelectorAll('.leonida__names li')].map(rect);
+        const cells = [...document.querySelectorAll('.leonida__cell')].map(rect);
+        const heading = rect(document.querySelector('#leonida-heading')!);
+        const bar = rect(document.querySelector('.site-nav')!).bottom;
+        const all = [heading, ...boxes, ...cells];
+        return {
+          namesCollide: boxes.some((a, i) => boxes.slice(i + 1).some((b) => overlaps(a, b))),
+          namesOverLetters: boxes.some((a) => cells.some((c) => overlaps(a, c))),
+          headingOverLetters: cells.some((c) => overlaps(heading, c)),
+          outside: all.some(
+            (b) =>
+              b.top < bar - 0.5 ||
+              b.bottom > window.innerHeight + 0.5 ||
+              b.left < -0.5 ||
+              b.right > window.innerWidth + 0.5,
+          ),
+          scrollWidth: document.documentElement.scrollWidth,
+        };
+      });
+      expect(report.namesCollide).toBe(false);
+      expect(report.namesOverLetters).toBe(false);
+      expect(report.headingOverLetters).toBe(false);
+      expect(report.outside).toBe(false);
+      expect(report.scrollWidth).toBeLessThanOrEqual(width);
+    });
+  }
+});

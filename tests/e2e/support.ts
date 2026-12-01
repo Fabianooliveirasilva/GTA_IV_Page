@@ -90,6 +90,13 @@ export async function settled(
     '.descent__copy',
     '.descent__skyline',
     '.descent__sunset',
+    '.character__portrait',
+    '.character__name',
+    '.character__bio',
+    '.leonida__cell',
+    '.leonida__image',
+    '.leonida__names li',
+    '.leonida__night',
   ],
 ) {
   const snapshot = () =>

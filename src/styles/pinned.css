@@ -3,6 +3,11 @@
   position: relative;
 }
 
+/* Static layout: the stage is an ordinary block, and a positioning context for its layers. */
+.pinned__stage {
+  position: relative;
+}
+
 /* Carries the scene id at its composed position, so anchors, the nav and the sky agree. */
 .pinned__rest {
   position: absolute;
