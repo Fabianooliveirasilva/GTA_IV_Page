@@ -112,25 +112,28 @@ for (const [width, height] of [
       for (let index = 0; index < count; index++) {
         const line = page.locator(selector).nth(index);
         await line.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-        const report = await line.evaluate((element) => {
-          const box = element.getBoundingClientRect();
-          const bar = document.querySelector('.site-nav')!.getBoundingClientRect().bottom;
-          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-          return {
-            inside:
-              box.top >= bar - 0.5 &&
-              box.bottom <= window.innerHeight + 0.5 &&
-              box.left >= -0.5 &&
-              box.right <= window.innerWidth + 0.5,
-            onTop: Boolean(hit && (element.contains(hit) || hit.contains(element))),
-            opacity: getComputedStyle(element).opacity,
-          };
-        });
-        expect(report, `${selector} #${index}`).toEqual({
-          inside: true,
-          onTop: true,
-          opacity: '1',
-        });
+        const read = () =>
+          line.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const bar = document.querySelector('.site-nav')!.getBoundingClientRect().bottom;
+            const hit = document.elementFromPoint(
+              box.left + box.width / 2,
+              box.top + box.height / 2,
+            );
+            return {
+              inside:
+                box.top >= bar - 0.5 &&
+                box.bottom <= window.innerHeight + 0.5 &&
+                box.left >= -0.5 &&
+                box.right <= window.innerWidth + 0.5,
+              onTop: Boolean(hit && (element.contains(hit) || hit.contains(element))),
+              opacity: getComputedStyle(element).opacity,
+            };
+          });
+        // Polled: a scrubbed line catches up with the scroll position a frame or so later.
+        await expect
+          .poll(read, { message: `${selector} #${index}`, timeout: 3_000 })
+          .toEqual({ inside: true, onTop: true, opacity: '1' });
       }
     }
   });
