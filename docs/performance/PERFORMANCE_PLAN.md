@@ -65,6 +65,16 @@ Lighthouse 13.6.0, Sprint 5 (deferred scene builds, ADR-0017), same session and 
 
 The mobile target (≤ 200 ms) is met by the median **with little margin**: 3 of the 7 runs were above it. TBT on this machine moves a lot with its state (Lighthouse `benchmarkIndex` 1538–1971 in these runs; the same Sprint 4 build gave medians from about 146 to 313 ms on this day), so builds are only comparable when their runs are alternated. The 289 ms recorded for Sprint 4 and the 89 ms for Sprint 3 were taken under different conditions. Root cause of the Sprint 4 regression: the single startup task that mounted all scenes and built all timelines (Sprint 3 vs Sprint 4, alternated: 149 vs 280 ms). To confirm on a stable machine when LHCI runs in CI.
 
+Scroll profile, Sprint 5 (`scripts/profile-scroll.mjs`, 2026-12-02): long animation frames over 50 ms while wheel-scrolling the whole page at 4× CPU, headless Chromium without a GPU, starting 2 s after load.
+
+| Run | Desktop 1440×900 | Pixel 7 |
+|-----|------------------|---------|
+| 1 | 0 | 0 |
+| 2 | 1 (51 ms, nightlife, rendering) | 0 |
+| 3 | 1 (51 ms, hero, rendering) | 0 |
+
+The target (none over 50 ms) was **not met in every desktop run**: two frames 1 ms over, in different scenes, with no script in them, so there is no repeatable place to fix. The observer was checked with an injected 80 ms block, which it reported. Field INP in DevTools is still to be checked by hand.
+
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
 ## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
@@ -75,7 +85,7 @@ Runtime: scrolling through every scene with a 4× CPU throttle shows **no long a
 ## Techniques
 - LCP image preloaded and visible at first paint. The intro does not hide it (ARCHITECTURE rule 4).
 - Code-split scenes 03–08; GSAP plugins only in the main chunk (shared).
-- `content-visibility: auto` with `contain-intrinsic-size` on **non-pinned** off-screen scenes (07, 08) only, with an exact `contain-intrinsic-size` so the trigger positions of later scenes do not shift. Not on pinned or scroll-scrubbed scenes. Verify with the trigger-position E2E test.
+- `content-visibility` is **not** used (S5-4, 2026-12-02): on `.trailer` and `.finale` it lowered median mobile TBT by only 9 ms (91 → 82 ms, 7 alternated runs each), under the 20 ms needed to justify an exact intrinsic size. The journey and layout tests passed with it.
 - No permanent `will-change`; transforms/opacity only (ANIMATION_SPECIFICATION).
 - Fonts: `font-display: swap`, metric-matched fallback (`size-adjust`) to keep CLS 0; refresh ScrollTrigger after `document.fonts.ready`.
 - Reduced-effects mode: auto-suggested when `navigator.hardwareConcurrency ≤ 4` **and** `deviceMemory ≤ 4` (where supported). It is never forced: the user decides.
