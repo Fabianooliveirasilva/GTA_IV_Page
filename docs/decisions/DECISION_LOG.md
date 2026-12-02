@@ -204,3 +204,6 @@ The first job of the sprint, the mobile TBT miss. Only this item is done; the re
 - **Evidence:** 4 new tests (`deferred-build.test.tsx`), seen failing without the change. `npm run check` passed (build: initial JS 128.83 KB gzip). `npx playwright test --workers=1`: 124 passed, 47 skipped, 1 failed (see next point).
 - **Flaky test fixed:** "shows every line of scenes 02–08 unclipped" read a scrubbed line's opacity right after scrolling. It failed 5 of 30 repeats without S5-1 and 4 of 30 with it. It now polls for the same expected state (60 of 60 repeats of both sizes passed). The full suite was not run again after this test-only edit.
 - **Not verified:** Firefox, WebKit, real devices.
+
+### Sprint 5 plan (owner approved 2026-12-02)
+[Plan](../delivery/plans/2026-12-02-sprint-5-performance.md), with **S5-2** (every Lighthouse target fails CI, TBT included, median of 3), **S5-3** (1:2 mobile crops for `night.l1`–`l3`; focal tuning waits for the real artwork), **S5-4** (`content-visibility` only if median mobile TBT drops ≥ 20 ms with no scroll-position drift) and **S5-5** (the weak-device "reduce effects" suggestion moves to Sprint 7).
