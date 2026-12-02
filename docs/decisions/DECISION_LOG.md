@@ -105,7 +105,7 @@ Not yet verified: CI on GitHub.
 - No `robots.txt` (Sprint 7).
 - With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
 
-## Sprint 3 (implemented 2026-12-01, Opus gate passed with one fix)
+## Sprint 3 (closed 2026-12-02)
 The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
 
 ### Implemented (S3-1 … S3-8 as approved; ADR-0015)
@@ -145,7 +145,7 @@ Whole-branch review of `d0644f2..1dca6ed` against the plan's Review Focus, plus 
   - The faded hero (opacity 0) stays above the descent, so the descent text cannot be selected with the mouse.
   - The "reduce effects mid-pin" test does not check `.hero`, `.hero__copy`, `.hero__cue-slot` or `.leonida__night`.
 - Evidence after the fix: `npm run check` (127 tests, 96.92 % lines, initial JS 127.58 KB gzip), `npx playwright test --workers=1` 81 passed, 31 skipped.
-- **Verdict:** Sprint 3 passes the gate once CI is green on the fix commit and the owner accepts ruling 4.
+- **Verdict:** passed. CI was green on the fix commit (`2c8a0be`), the owner accepted ruling 4 (Leonida's exit covers D and A in night) and merged PR #2 on 2026-12-02. **Sprint 3 closed.**
 
 ### Lenis A/B (ADR-0003, measured 2026-12-01)
 Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (≈ 5,000 px), Chromium desktop 1440×900, 4× CPU throttle, long animation frames over 50 ms, three runs each, placeholder media:
