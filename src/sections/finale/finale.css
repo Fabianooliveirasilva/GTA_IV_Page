@@ -1,0 +1,32 @@
+.finale {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gutter);
+  padding: calc(var(--nav-height) + var(--gutter)) 0 var(--section-pad);
+}
+
+.finale__frame,
+.finale__frame picture,
+.finale__frame img {
+  display: block;
+  width: 100%;
+}
+
+.finale__frame img {
+  max-height: 70svh;
+  object-fit: cover;
+}
+
+.finale__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-inline: var(--gutter);
+}
+
+.finale__copy h2 {
+  font-size: var(--text-h2);
+}

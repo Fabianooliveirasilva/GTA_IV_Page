@@ -11,15 +11,15 @@ afterEach(() => {
 });
 
 describe('scroll trigger budget', () => {
-  it('uses seven on desktop: the sky and six scenes', () => {
+  it('uses eight on desktop: the sky and seven scenes', () => {
     render(<App />);
-    expect(count()).toBe(7);
+    expect(count()).toBe(8);
   });
 
-  it('uses seven on mobile: the sky, the arrival, two portraits, Leonida, nightlife and the trailer', () => {
+  it('uses eight on mobile: the sky, the arrival, two portraits, Leonida, nightlife, the trailer and the finale', () => {
     setMedia({ desktop: false });
     render(<App />);
-    expect(count()).toBe(7);
+    expect(count()).toBe(8);
   });
 
   it('uses none in reduced motion', () => {
@@ -31,7 +31,7 @@ describe('scroll trigger budget', () => {
   it('keeps only the sky and the scenes that need no pin on short screens', () => {
     setMedia({ short: true });
     render(<App />);
-    expect(count()).toBe(3);
+    expect(count()).toBe(4);
   });
 
   it('never exceeds twenty, whatever the screen', () => {

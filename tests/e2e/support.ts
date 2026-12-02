@@ -109,6 +109,7 @@ export async function settled(
     '.vehicles__track',
     '.vehicle__caption',
     '.trailer__poster',
+    '.finale__frame',
   ],
 ) {
   const snapshot = () =>
@@ -195,6 +196,7 @@ export const ANIMATED = [
   '.vehicles__track',
   '.vehicle__caption',
   '.trailer__poster',
+  '.finale__frame',
 ] as const;
 
 /** The animated properties of every animated element, rounded so float noise cannot differ. */

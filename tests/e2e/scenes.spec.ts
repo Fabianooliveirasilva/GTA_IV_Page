@@ -335,3 +335,41 @@ test.describe('vehicles', () => {
     expect(state.captions).toEqual(['1', '1', '1', '1', '1']);
   });
 });
+
+test.describe('finale', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+  });
+
+  test('the footer still carries the links and the disclaimer', async ({ page }) => {
+    await page.keyboard.press('End');
+    await settled(page);
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toBeInViewport();
+    await expect(footer).toContainText('Unofficial fan project.');
+    const links = footer.getByRole('link');
+    await expect(links).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect(links.nth(i)).toHaveAttribute('target', '_blank');
+      await expect(links.nth(i)).toHaveAttribute('rel', /noopener noreferrer/);
+    }
+  });
+
+  test('the last shot opens', async ({ page }) => {
+    await scrollToScene(page, 'finale');
+    await settled(page);
+    await expect(page.locator('.finale__frame')).toHaveCSS('clip-path', /^inset\(0(px|%)\)$/);
+    expect(await worstContrast(page, '#finale-heading')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('takes the visitor back to the start', async ({ page }) => {
+    await scrollToScene(page, 'finale');
+    await settled(page);
+    await page.getByRole('link', { name: 'Back to the start', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+    await expect(
+      page.getByRole('navigation', { name: 'Scenes' }).locator('[aria-current="location"]'),
+    ).toHaveAttribute('href', '#hero');
+  });
+});
