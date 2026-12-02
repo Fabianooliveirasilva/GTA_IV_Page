@@ -87,6 +87,17 @@ export function installEnvironment(): void {
   window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   window.scrollTo = () => {};
   Element.prototype.scrollIntoView = () => {};
+  // jsdom has no modal dialogs: open and close them, and announce the close like a browser does.
+  if (!HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  }
 }
 
 export function resetEnvironment(): void {
