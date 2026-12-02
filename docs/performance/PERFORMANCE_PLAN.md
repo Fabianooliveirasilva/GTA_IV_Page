@@ -21,6 +21,7 @@
 | 2026-11-30 | Sprint 1 shell, React only (no GSAP) | 69.35 KB | 3.19 KB | 78.65 KB (3 files) |
 | 2026-11-30 | Sprint 2 (hero, motion system, GSAP + ScrollTrigger) | 123.45 KB | 4.13 KB | 78.65 KB (3 files) |
 | 2026-12-01 | Sprint 3 (scenes 02–04, pinned foundation) | 127.41 KB | 5.20 KB | 78.65 KB (3 files) |
+| 2026-12-02 | Sprint 4 (scenes 05–08, trailer dialog) | 128.77 KB | 5.85 KB | 78.65 KB (3 files) |
 
 Lenis is a separate on-demand chunk (6.05 KB JS + 0.22 KB CSS gzip), requested only with the flag or `?smooth=1` on a fine-pointer desktop in full motion.
 
@@ -43,6 +44,15 @@ Lighthouse 13.6.0 spot run, Sprint 3, local `vite preview`, placeholder set, med
 | Desktop | 100 | 100 | 100 | 92 | 0.21 s | 0.004 | 1 ms |
 
 **Sprint 3 update:** the initial JS is 127.41 KB, under the 135 KB budget, with scenes 02–04 in the main bundle (S3-5), so no timeline code needed lazy loading. Pinned distance: 360svh desktop (≤ 600), 200svh mobile (≤ 200). ScrollTriggers: desktop 4, mobile 5, reduced 0 (budget 20). Lenis A/B: see DECISION_LOG.
+
+Lighthouse 13.6.0 spot run, Sprint 4, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
+
+| Preset | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |
+|--------|------|------|----------------|-----|-----|-----|-----|
+| Mobile (simulated) | 93 | 100 | 100 | 92 | 1.60 s | 0.011 | **289 ms** |
+| Desktop | 100 | 100 | 100 | 92 | 0.21 s | 0.004 | 48 ms |
+
+**Sprint 4 update, an open miss:** mobile TBT is 289 ms against the ≤ 200 ms target (Sprint 3: 89 ms), and the score fell from 99 to 93 (still ≥ 90). All three mobile runs agree (94, 93, 91). The long task at startup grew from 219 ms to 440 ms in the main bundle, and Style & Layout from 506 ms to 781 ms: all eight scenes now mount and build their timelines at once. Initial JS is 128.77 KB (budget 135). Per the measurement discipline this is a failing item, not a budget to loosen; it is the first job of Sprint 5 (candidates: build each scene's timeline only when it is near the viewport, `content-visibility` on the non-pinned scenes with an exact intrinsic size, lazy-load timeline code, split the first long task). Trigger counts: desktop 8, mobile 8, short screens 4, reduced 0. Pinned distance: 560svh desktop (≤ 600), 200svh mobile (≤ 200).
 
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 

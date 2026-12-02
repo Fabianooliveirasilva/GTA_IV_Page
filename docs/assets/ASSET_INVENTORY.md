@@ -10,7 +10,7 @@ Research date: 2026-11-30. Method: the official pages were read (titles and coun
 | …/screenshots#vintage | Vintage Vice City Pack | 12 | `…/screenshots/GTAVI_Vintage_Vice_City_Pack.zip` |
 | rockstargames.com/VI/media/artwork-wallpapers | Artwork & wallpapers | 28 (each in 3–7 sizes) | `…/artwork_wallpapers/GTAVI_Artwork_Wallpapers.zip` |
 | rockstargames.com/VI/media (videos) | Trailers & clips | 5 videos + 9 clips | `…/videos/GTAVI_Videos.zip` (**not to be used**: we don't host video) |
-| rockstargames.com/VI (home) | Trailers listed: Trailer 1, Trailer 2, An Extended Look, Launch Trailer, Out Now | — | YouTube IDs **not yet verified** (task A3) |
+| rockstargames.com/VI (home) | Trailers listed: Trailer 1, Trailer 2, An Extended Look, Launch Trailer, Out Now | — | Only **An Extended Look** has a YouTube link on the page: `tJbzMqJGH4k`, verified 2026-12-02 (task A3, see below). Trailer 1, Trailer 2 and Launch Trailer use Rockstar's own player; no official YouTube ID found, none used. |
 
 Resolution: no pixel dimensions are printed on the pages. Every preview is requested at `imwidth=3840`, so originals of ≥ 3840 px are **likely but unverified**. Real dimensions are recorded by the optimize script (`media.generated.ts`) at ingest.
 
@@ -32,7 +32,7 @@ Resolution: no pixel dimensions are printed on the pages. Every preview is reque
 
 ## Missing / gaps
 1. Usage permission for official artwork (see licence doc, decision L1).
-2. Verified YouTube IDs for official trailers (task A3: read from Rockstar's official channel; never guess).
+2. ~~Verified YouTube IDs~~ **A3 done 2026-12-02 for one video:** `tJbzMqJGH4k`, "Grand Theft Auto VI: An Extended Look", read from the only YouTube link on rockstargames.com/VI and confirmed with YouTube's oEmbed (author Rockstar Games, embed page HTTP 200). Its length is not recorded (only third-party pages give it). The other trailers still need an official ID if the owner wants one.
 3. A night-classified subset of Vice City screenshots (needs visual inspection after download).
 4. Fonts are covered (OFL, npm).
 

@@ -158,6 +158,35 @@ Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (
 No measurable difference, so the keep criterion "no worse than native" holds on this test. Keyboard (PageDown, Space, Tab focus), nav and skip-link anchors, the scenes' end states, reduced motion (no chunk requested) and the no-parameter case (no chunk requested) pass in `tests/e2e/smooth.spec.ts`. **Not checked by a machine:** find-in-page and the feel of the scroll, which the owner should try with `?smooth=1`. The flag `FEATURES.smoothScroll` stays `false`; turning it on is the owner's call.
 Note: the `lenis.on('scroll', ScrollTrigger.update)` call is redundant in this setup (ScrollTrigger already follows the native scroll events Lenis produces); it stays because it is the documented pattern.
 
+## Sprint 4 (implemented 2026-12-02, no review gate by design: the roadmap's gates are Sprints 1, 3, 5, 7)
+The owner approved the [design](../superpowers/specs/2026-12-02-sprint-4-content-scenes-design.md) and the [plan](../delivery/plans/2026-12-02-sprint-4-content.md) with decisions **S4-1** (Vehicles: sticky stage and one trigger), **S4-2** (trailer in a native `<dialog>`, ADR-0016), **S4-3** (trailer = "An Extended Look", `tJbzMqJGH4k`; no duration shown) and **S4-4** (mobile Vehicles is a still stack). Task A3 was done for that one video (see ASSET_INVENTORY).
+
+### Implemented
+Scenes 05 Nightlife, 06 Vehicles, 07 Trailer and 08 Finale replace the placeholders (`SceneShell` is gone), in full motion and as static layouts. Triggers: desktop 8, mobile 8, short screens 4, reduced 0. Pinned distance 560svh desktop, 200svh mobile.
+
+### Rulings and defects found while implementing (check at the Sprint 5 gate)
+1. **Nav follows the visitor inside a pin (defect, not in the plan).** After a reload or a jump into the middle of a pinned scene the nav still marked the previous one, because only the one-screen marker was observed. `useActiveScene` now observes the whole pinned wrapper (the marker carries `data-scene-span`). Test: journey "the nav in the middle of a pin".
+2. **Nightlife is `100svh − nav-height` tall:** a nav jump stops a scene's top under the bar, so with `100svh` its bottom and headline sat below the screen.
+3. **Nightlife layers 2–3 blend with `screen`** (static opacity 0.6 / 0.4): the placeholder night images are opaque photographs, so plain stacking would hide the parallax. Real layered art may need this revisited.
+4. **Trailer dialog needs `margin: auto`** (Tailwind's reset removed it, so the modal sat top-left and a backdrop click hit the panel).
+5. **Finale has no links or disclaimer of its own:** `SiteFooter` already renders them directly below; duplicating them would only add clutter. AC6 is covered by the footer test plus the finale's "Back to the start".
+6. **Vehicle frame width is `min(60vw, (100svh − 14rem) × 1.5)`**, never taller than the stage; the captions are placeholder names from the manifest (A2 must check them against the official media titles).
+7. **Test changes:** "End key then jumps" now covers seven scenes (timeout 150 s); the smooth-scroll keyboard test waits for rest between PageDown and Space (it failed 2 of 4 repeats before, passed 6 of 6 after); the trailer "loads nothing" check looks at resource-bearing attributes, since the footer has a plain link to the YouTube channel.
+
+### Evidence (local, 2026-12-02)
+- `npm run check`: format, lint, typecheck, 147 tests in 28 files, coverage 97.03 % lines, build. Initial JS **128.77 KB gzip** (budget 135).
+- `npx playwright test --workers=1`: 125 passed, 47 skipped by design, including 9 new visual baselines (nightlife, vehicles start and mid-way, trailer, finale at 1440×900 and 390×844; the previous six unchanged).
+- `npm audit --audit-level=high`: 0 vulnerabilities. No request to YouTube before the click, checked across the whole journey and in a dedicated network test (the iframe request is stubbed in tests).
+- Lighthouse spot run: **mobile 93, TBT 289 ms (target ≤ 200 ms): a miss**; desktop 100. Details and the likely cause in PERFORMANCE_PLAN. Not fixed in this sprint.
+- Screenshots reviewed: nightlife, vehicles (desktop mid-pin, mobile stack), trailer (closed and with the dialog open), finale at both sizes.
+- Review: self-review by the implementing agent only (no gate this sprint).
+- **Not verified:** the video actually playing from YouTube (the embed is stubbed in tests; the page, oEmbed and embed URL were checked by hand); Firefox, WebKit, real devices and touch; legibility over real artwork; the vehicle names against official titles.
+
+### Open
+- **Mobile TBT over target** (see above): first task of Sprint 5.
+- The Sprint 3 minors (scrollRestoration line, Safari `replaceState` limit, faded hero blocking text selection, a thin mid-pin test) are still open.
+- Neon glow and layer blend were tuned on placeholder images only.
+
 ## Phase 1 review gate (Opus, 2026-11-30) — findings
 1. **Fixed:** the desktop pinned distance (3×150vh + vehicles track ≈ 650vh) exceeded the 450vh budget. Pins are now 120vh and the vehicles track is 5×60vw (≈200vh), for ~560vh. The budget is set to ≤ 600vh D in all three docs.
 2. **Fixed:** `content-visibility: auto` on scene 05 (scroll-scrubbed) could shift the trigger positions of later scenes. It is now limited to 07–08 with an exact intrinsic size, plus an E2E check.

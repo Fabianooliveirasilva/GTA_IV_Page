@@ -4,7 +4,7 @@ Unofficial fan project. Not affiliated with Rockstar Games / Take-Two.
 
 ## Status
 Phase 2 authorized 2026-11-30 (L1–L5 approved, see `docs/decisions/DECISION_LOG.md`).
-Sprint 1 (Foundation): **closed** (Opus review conditions met, CI green on GitHub, see DECISION_LOG). Sprint 2 (Hero & system): **closed** (PR #1 merged, CI green, S2-1…S2-8 approved). Sprint 3 (Scroll storytelling): **closed 2026-12-02** (PR #2 merged, CI green, Opus gate passed with one fix, S3-1…S3-8 + ADR-0015; owner accepted the Leonida exit with D and A covered by night; minors deferred in DECISION_LOG). Sprint 4 (Content scenes 05–08): not started; needs a plan first. Trailer video IDs (task A3) are still pending. Roadmap: `docs/delivery/IMPLEMENTATION_ROADMAP.md`.
+Sprint 1 (Foundation): **closed** (Opus review conditions met, CI green on GitHub, see DECISION_LOG). Sprint 2 (Hero & system): **closed** (PR #1 merged, CI green, S2-1…S2-8 approved). Sprint 3 (Scroll storytelling): **closed 2026-12-02** (PR #2 merged, CI green, Opus gate passed with one fix, S3-1…S3-8 + ADR-0015; owner accepted the Leonida exit with D and A covered by night; minors deferred in DECISION_LOG). Sprint 4 (Content scenes 05–08): **implemented 2026-12-02** on branch `sprint-4-content` (Tasks 1–6 of `docs/delivery/plans/2026-12-02-sprint-4-content.md`, S4-1…S4-4, ADR-0016), not yet pushed; task A3 done for "An Extended Look" only. **Open miss: mobile TBT 289 ms (target 200), first job of Sprint 5.** Roadmap: `docs/delivery/IMPLEMENTATION_ROADMAP.md`.
 
 ## Working model
 - **Single agent** (this session). Do not spawn subagents or create `.claude/agents/*`. Load skills on demand (see `docs/tooling/SKILLS_AUDIT.md`).

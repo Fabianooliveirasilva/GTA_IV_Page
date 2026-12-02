@@ -38,7 +38,7 @@ Rulings made while planning (check at the gate): the frame width is `min(60vw, (
 5. "Reduce effects" in the middle of Vehicles keeps the visitor on Vehicles with every frame and caption visible (T2, T5).
 
 ## Where we stopped (2026-12-02)
-- Design approved and committed; **no Sprint 4 code yet.** Next action: Task 1, Step 1. Branch `sprint-4-content` (from `main` at `bc25058`).
+- **Tasks 1–6 done** on branch `sprint-4-content` (from `main` at `bc25058`), not pushed. Rulings and evidence: DECISION_LOG, "Sprint 4".
 - Sprint 3 is closed (PR #2 and #3 merged).
 
 ---
