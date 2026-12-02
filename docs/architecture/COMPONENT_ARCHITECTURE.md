@@ -41,7 +41,7 @@ interface SceneModule {
   buildTimeline(scope: HTMLElement, env: MotionEnv): void; // module-level; never called when reduced
 }
 ```
-Each `Scene.tsx` calls `useSceneTimeline(ref, buildTimeline)`. The hook owns the `useGSAP({ scope })` call and the matchMedia branch, and returns nothing. Scenes never touch `window.scroll*`.
+Each `Scene.tsx` calls `useSceneTimeline(ref, buildTimeline)`. The hook owns the `useGSAP({ scope })` call and the matchMedia branch, and returns nothing. A scene on screen builds at once; each off-screen scene builds in a task of its own (ADR-0017). Scenes never touch `window.scroll*`.
 
 ## Re-render policy
 No component re-renders on scroll. GSAP writes to the DOM directly. React state changes only for: trailer open/closed, motion mode change (matchMedia), and lazy mount. `React.memo` is not needed by default. Verify with the React Profiler in Sprint 5.

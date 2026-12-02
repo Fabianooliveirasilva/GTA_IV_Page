@@ -194,3 +194,13 @@ Scenes 05 Nightlife, 06 Vehicles, 07 Trailer and 08 Finale replace the placehold
 4. **Accepted risk:** the independent review is the same agent on a different model (owner's single-agent rule). It is mitigated by checklist- and evidence-driven gates.
 5. **Open (L1):** Rockstar's copyright policy could not be read (timeouts). The public use of official art stays blocked until the owner reads it.
 6. **Open:** Lighthouse mobile ≥ 90 with a 135 KB initial JS budget is realistic but unproven. It is re-baselined after the Sprint 1 build, and Lenis can be lazily imported on desktop to save ~5 KB if needed.
+
+## Sprint 5 (started 2026-12-02, branch `sprint-5-perf`)
+
+### S5-1 Deferred scene builds (owner approved 2026-12-02, ADR-0017)
+The first job of the sprint, the mobile TBT miss. Only this item is done; the rest of Sprint 5 (art-directed mobile crops, LHCI in CI, 4× CPU profiling, heap check, content-visibility) still needs a plan.
+
+- **Result:** mobile TBT median 313 → 194 ms alternated on the same machine, perf 92 → 96, desktop 41 → 12 ms. Thin margin and wide spread; see PERFORMANCE_PLAN.
+- **Evidence:** 4 new tests (`deferred-build.test.tsx`), seen failing without the change. `npm run check` passed (build: initial JS 128.83 KB gzip). `npx playwright test --workers=1`: 124 passed, 47 skipped, 1 failed (see next point).
+- **Flaky test fixed:** "shows every line of scenes 02–08 unclipped" read a scrubbed line's opacity right after scrolling. It failed 5 of 30 repeats without S5-1 and 4 of 30 with it. It now polls for the same expected state (60 of 60 repeats of both sizes passed). The full suite was not run again after this test-only edit.
+- **Not verified:** Firefox, WebKit, real devices.

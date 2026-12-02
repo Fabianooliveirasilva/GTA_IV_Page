@@ -54,6 +54,17 @@ Lighthouse 13.6.0 spot run, Sprint 4, local `vite preview`, placeholder set, med
 
 **Sprint 4 update, an open miss:** mobile TBT is 289 ms against the ≤ 200 ms target (Sprint 3: 89 ms), and the score fell from 99 to 93 (still ≥ 90). All three mobile runs agree (94, 93, 91). The long task at startup grew from 219 ms to 440 ms in the main bundle, and Style & Layout from 506 ms to 781 ms: all eight scenes now mount and build their timelines at once. Initial JS is 128.77 KB (budget 135). Per the measurement discipline this is a failing item, not a budget to loosen; it is the first job of Sprint 5 (candidates: build each scene's timeline only when it is near the viewport, `content-visibility` on the non-pinned scenes with an exact intrinsic size, lazy-load timeline code, split the first long task). Trigger counts: desktop 8, mobile 8, short screens 4, reduced 0. Pinned distance: 560svh desktop (≤ 600), 200svh mobile (≤ 200).
 
+Lighthouse 13.6.0, Sprint 5 (deferred scene builds, ADR-0017), same session and machine as the "before" build (Sprint 4), runs alternated, placeholder set, medians of 7 (mobile) and 3 (desktop); the median-TBT [reports](reports/) are stored:
+
+| Preset | Build | Perf | LCP | CLS | TBT | TBT range |
+|--------|-------|------|-----|-----|-----|-----------|
+| Mobile (simulated) | before | 92 | 1.59 s | 0.011 | 313 ms | 179–596 ms |
+| Mobile (simulated) | after | 96 | 1.61 s | 0.011 | **194 ms** | 107–394 ms |
+| Desktop | before | 100 | 0.21 s | 0.004 | 41 ms | 30–59 ms |
+| Desktop | after | 100 | 0.21 s | 0.004 | 12 ms | 9–15 ms |
+
+The mobile target (≤ 200 ms) is met by the median **with little margin**: 3 of the 7 runs were above it. TBT on this machine moves a lot with its state (Lighthouse `benchmarkIndex` 1538–1971 in these runs; the same Sprint 4 build gave medians from about 146 to 313 ms on this day), so builds are only comparable when their runs are alternated. The 289 ms recorded for Sprint 4 and the 89 ms for Sprint 3 were taken under different conditions. Root cause of the Sprint 4 regression: the single startup task that mounted all scenes and built all timelines (Sprint 3 vs Sprint 4, alternated: 149 vs 280 ms). To confirm on a stable machine when LHCI runs in CI.
+
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
 ## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
