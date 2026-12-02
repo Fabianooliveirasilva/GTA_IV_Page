@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QUERIES } from '../animation/breakpoints.ts';
 import {
   SMOOTH_SCROLL_QUERY,
@@ -6,6 +6,7 @@ import {
   startSmoothScroll,
 } from '../animation/smoothScroll.ts';
 import { FEATURES } from '../config/features.ts';
+import { SCENES } from '../config/scenes.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
 import { MotionContext, type MotionMode, type MotionState } from './motion-context.ts';
 
@@ -28,13 +29,38 @@ function savePreference(value: boolean): void {
   }
 }
 
+/** The scene the visitor is at: the one whose anchor (its composed position) is nearest. */
+function nearestScene(): HTMLElement | undefined {
+  let nearest: HTMLElement | undefined;
+  let distance = Infinity;
+  for (const scene of SCENES) {
+    const element = document.getElementById(scene.id);
+    if (!element) continue;
+    const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+    const gap = Math.abs(element.getBoundingClientRect().top - margin);
+    if (gap < distance) {
+      distance = gap;
+      nearest = element;
+    }
+  }
+  return nearest;
+}
+
 /**
  * Rendered before every scene, so the attribute (which the pinned layout depends on) is in place
- * before any scene builds its animation or the page is scrolled to its saved position.
+ * before any scene builds its animation or the page is scrolled to its saved position. Switching
+ * modes changes the page height (pins come and go), so the visitor is kept on the same scene.
  */
 function MotionAttribute({ mode }: { mode: MotionMode }) {
+  const previous = useRef<MotionMode | undefined>(undefined);
+
   useLayoutEffect(() => {
-    document.documentElement.dataset['motion'] = mode;
+    const root = document.documentElement;
+    const switching = previous.current !== undefined && previous.current !== mode;
+    previous.current = mode;
+    const anchor = switching ? nearestScene() : undefined;
+    root.dataset['motion'] = mode;
+    anchor?.scrollIntoView({ behavior: 'instant', block: 'start' });
   }, [mode]);
   return null;
 }

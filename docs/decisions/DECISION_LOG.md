@@ -105,7 +105,7 @@ Not yet verified: CI on GitHub.
 - No `robots.txt` (Sprint 7).
 - With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
 
-## Sprint 3 (implemented 2026-12-01, awaiting the Opus review gate)
+## Sprint 3 (implemented 2026-12-01, Opus gate passed with one fix)
 The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
 
 ### Implemented (S3-1 … S3-8 as approved; ADR-0015)
@@ -127,12 +127,25 @@ Scenes 02–04 are scroll-driven in full motion and complete static layouts othe
 - Trigger counts (integration test): desktop 4, mobile 5, reduced 0, short screens 1.
 - Lighthouse spot run: see PERFORMANCE_PLAN (mobile 99, desktop 100).
 - Screenshots reviewed: Descent, Protagonists, Leonida at 1440×900 and 390×844, plus the static layouts of Protagonists and Leonida.
-- Review: none yet. The Opus gate is next (single-agent rule: the owner switches the model).
+- Review: Opus gate on 2026-12-01, below.
 - **Not verified:** Firefox, WebKit, real devices and touch scrolling; legibility over real artwork (placeholder set only); the feel of the VI zoom and of Lenis; a very large zoom (scale ~27 on a full-screen SVG) on low-end GPUs.
 
 ### Open (minor)
 - The Protagonists portrait overlap and the Leonida letter size were tuned on placeholder images only.
 - Find-in-page behaviour with Lenis is untested (owner).
+
+### Opus review gate (2026-12-01)
+Whole-branch review of `d0644f2..1dca6ed` against the plan's Review Focus, plus behaviour checks in the browser. CI on PR #2 was green (`quality`; `browser`: 69 passed, 25 skipped) before the gate.
+- **Review Focus 1–5:** covered by tests (`layout.spec`, `journey.spec`, `scenes.spec`). Extra browser checks: the Back button after a nav jump restores the position; rotating 412×915 → 915×412 in the middle of Leonida rebuilds cleanly; short screens that still pin (360×560, 320×568, 1024×560, 1280×600) keep every line of scenes 02–04 inside the stage.
+- **Fixed (Important):** pressing "Reduce effects" (or the OS setting changing) in the middle of the page sent the visitor to a different scene, because removing the pins shortens the page (Protagonists → Leonida, Leonida → Vehicles). `MotionAttribute` now keeps the scene whose anchor is nearest and scrolls back to it before the scenes rebuild. Test: `journey.spec` "switching effects" (RED on both projects, then GREEN).
+- **Rulings 1–7 above:** accepted. Ruling 4 changes the look of the Leonida exit (D and A do not stay visible at the very end); that is a design call for the owner.
+- **Minor (deferred, owner decides):**
+  - `InitialScroll` sets `history.scrollRestoration = 'manual'`, but ScrollTrigger restores the original `'auto'` on every refresh, so the line has no effect and its intent is misleading.
+  - Safari throws if `history.replaceState` runs more than 100 times in 30 s. Very slow wheel scrolling (one notch per 150 ms pause) could reach that; the write is not wrapped in `try/catch`.
+  - The faded hero (opacity 0) stays above the descent, so the descent text cannot be selected with the mouse.
+  - The "reduce effects mid-pin" test does not check `.hero`, `.hero__copy`, `.hero__cue-slot` or `.leonida__night`.
+- Evidence after the fix: `npm run check` (127 tests, 96.92 % lines, initial JS 127.58 KB gzip), `npx playwright test --workers=1` 81 passed, 31 skipped.
+- **Verdict:** Sprint 3 passes the gate once CI is green on the fix commit and the owner accepts ruling 4.
 
 ### Lenis A/B (ADR-0003, measured 2026-12-01)
 Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (≈ 5,000 px), Chromium desktop 1440×900, 4× CPU throttle, long animation frames over 50 ms, three runs each, placeholder media:

@@ -136,3 +136,32 @@ test.describe('journey', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test.describe('switching effects', () => {
+  /** The scene whose stage fills the middle of the screen. */
+  const sceneInView = (page: Page) =>
+    page.evaluate(() =>
+      document
+        .elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)
+        ?.closest('section')
+        ?.getAttribute('aria-labelledby'),
+    );
+
+  for (const id of ['protagonists', 'leonida'] as const) {
+    test(`keeps the visitor on ${id} both ways`, async ({ page }) => {
+      await page.goto('/');
+      await introDone(page);
+      await scrollToScene(page, id);
+      await settled(page);
+
+      await page.getByRole('button', { name: 'Reduce effects' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+      expect(await sceneInView(page)).toBe(`${id}-heading`);
+
+      await page.getByRole('button', { name: 'Reduce effects' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+      await settled(page);
+      expect(await sceneInView(page)).toBe(`${id}-heading`);
+    });
+  }
+});
