@@ -9,6 +9,7 @@
   },
   "scripts": {
     "media": "node scripts/optimize-images.mjs",
+    "budgets": "node scripts/check-budgets.mjs",
     "predev": "npm run media",
     "dev": "vite",
     "prebuild": "npm run media",

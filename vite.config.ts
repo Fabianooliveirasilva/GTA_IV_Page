@@ -1,11 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { fontPreload } from './scripts/fonts/preload-plugin.ts';
 import { heroPreload } from './scripts/media/preload-plugin.ts';
 import { pruneForeignMedia } from './scripts/media/vite-plugin.ts';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), heroPreload(), pruneForeignMedia()],
+  plugins: [react(), tailwindcss(), heroPreload(), fontPreload(), pruneForeignMedia()],
   test: {
     environment: 'jsdom',
     include: ['tests/{unit,integration}/**/*.test.{ts,tsx}'],

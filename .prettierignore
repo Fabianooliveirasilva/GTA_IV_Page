@@ -6,3 +6,4 @@ src/config/media.generated.ts
 package-lock.json
 docs
 CLAUDE.md
+.superpowers
