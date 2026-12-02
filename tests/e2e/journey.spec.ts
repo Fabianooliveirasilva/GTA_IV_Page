@@ -8,7 +8,15 @@ import {
   watchProblems,
 } from './support.ts';
 
-const ARRIVAL = ['descent', 'protagonists', 'leonida'] as const;
+const SCROLLED = [
+  'descent',
+  'protagonists',
+  'leonida',
+  'nightlife',
+  'vehicles',
+  'trailer',
+  'finale',
+] as const;
 
 /** Every scene-owned element must show its composed state, whatever order the page was reached in. */
 const composed = (page: Page) =>
@@ -101,17 +109,23 @@ test.describe('journey', () => {
         '.leonida__cell',
         '.leonida__image',
         '.leonida__names li',
+        '.vehicles__track',
+        '.vehicle__caption',
+        '.trailer__poster',
+        '.finale__frame',
       ],
     );
     expect(leftovers).toEqual([]);
   });
 
   test('End key then nav jumps settle exactly', async ({ page }) => {
+    // Seven scenes, each reached twice, each waiting for a smoothed scrub to settle.
+    test.setTimeout(150_000);
     await page.goto('/');
     await introDone(page);
 
     const direct: Record<string, string> = {};
-    for (const id of ARRIVAL) {
+    for (const id of SCROLLED) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await settled(page);
       await scrollToScene(page, id);
@@ -119,7 +133,7 @@ test.describe('journey', () => {
       direct[id] = await animatedState(page);
     }
 
-    for (const id of ARRIVAL) {
+    for (const id of SCROLLED) {
       await page.keyboard.press('End');
       await settled(page);
       await scrollToScene(page, id);
@@ -134,7 +148,7 @@ test.describe('journey', () => {
     const problems = watchProblems(page, baseURL!);
     await page.goto('/');
     await introDone(page);
-    for (const id of ['descent', 'protagonists', 'leonida', 'nightlife', 'finale']) {
+    for (const id of SCROLLED) {
       await scrollToScene(page, id);
       await settled(page);
     }
@@ -154,7 +168,7 @@ test.describe('switching effects', () => {
         ?.getAttribute('aria-labelledby'),
     );
 
-  for (const id of ['protagonists', 'leonida'] as const) {
+  for (const id of ['protagonists', 'leonida', 'vehicles'] as const) {
     test(`keeps the visitor on ${id} both ways`, async ({ page }) => {
       await page.goto('/');
       await introDone(page);
@@ -193,4 +207,16 @@ test.describe('the nav in the middle of a pin', () => {
       ).toHaveAttribute('href', `#${id}`);
     });
   }
+
+  test('shows every vehicle caption once effects are reduced', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+    await scrollToScene(page, 'vehicles');
+    await settled(page);
+    await page.getByRole('button', { name: 'Reduce effects' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+    const captions = page.locator('.vehicle__caption');
+    await expect(captions).toHaveCount(5);
+    for (let i = 0; i < 5; i++) await expect(captions.nth(i)).toHaveCSS('opacity', '1');
+  });
 });

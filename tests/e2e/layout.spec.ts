@@ -82,7 +82,7 @@ for (const [width, height] of [
   [568, 320],
   [740, 360],
 ] as const) {
-  test(`shows every line of scenes 02–04 unclipped at ${width}x${height}`, async ({
+  test(`shows every line of scenes 02–08 unclipped at ${width}x${height}`, async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
@@ -98,6 +98,14 @@ for (const [width, height] of [
       '.character__bio',
       '#leonida-heading',
       '.leonida__names li',
+      '#nightlife-heading',
+      '#vehicles-heading',
+      '.vehicle__caption',
+      '#trailer-heading',
+      '.trailer__play',
+      '.trailer__note',
+      '#finale-heading',
+      '.finale__back',
     ];
     for (const selector of lines) {
       const count = await page.locator(selector).count();

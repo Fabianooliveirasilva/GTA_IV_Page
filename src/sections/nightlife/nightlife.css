@@ -1,7 +1,8 @@
 .nightlife {
   position: relative;
   display: flex;
-  min-height: 100svh;
+  /* A jump to the scene stops its top under the bar, so the bar's height is not part of the screen. */
+  min-height: calc(100svh - var(--nav-height));
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;

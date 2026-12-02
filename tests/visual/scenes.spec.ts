@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { introDone, scrollArrivalTo, scrollToScene, settled } from '../e2e/support.ts';
+import {
+  introDone,
+  scrollArrivalTo,
+  scrollToScene,
+  scrollWrapperTo,
+  settled,
+} from '../e2e/support.ts';
 
 const SIZES = [
   ['1440', 1440, 900],
@@ -26,6 +32,34 @@ test.describe('@visual scenes', () => {
         await scrollToScene(page, 'protagonists');
         await settled(page);
         await expect(page).toHaveScreenshot(`protagonists-${name}.png`);
+      });
+
+      test('nightlife', async ({ page }) => {
+        await scrollToScene(page, 'nightlife');
+        await settled(page);
+        await expect(page).toHaveScreenshot(`nightlife-${name}.png`);
+      });
+
+      test('vehicles, at the start and part-way', async ({ page }) => {
+        await scrollToScene(page, 'vehicles');
+        await settled(page);
+        await expect(page).toHaveScreenshot(`vehicles-start-${name}.png`);
+        if (name === '1440') {
+          await scrollWrapperTo(page, '.vehicles', 0.6);
+          await expect(page).toHaveScreenshot(`vehicles-mid-${name}.png`);
+        }
+      });
+
+      test('trailer', async ({ page }) => {
+        await scrollToScene(page, 'trailer');
+        await settled(page);
+        await expect(page).toHaveScreenshot(`trailer-${name}.png`);
+      });
+
+      test('finale', async ({ page }) => {
+        await scrollToScene(page, 'finale');
+        await settled(page);
+        await expect(page).toHaveScreenshot(`finale-${name}.png`);
       });
 
       test('leonida', async ({ page }) => {
