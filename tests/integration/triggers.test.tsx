@@ -11,9 +11,9 @@ afterEach(() => {
 });
 
 describe('scroll trigger budget', () => {
-  it('uses five on desktop: the sky and four scenes', () => {
+  it('uses six on desktop: the sky and five scenes', () => {
     render(<App />);
-    expect(count()).toBe(5);
+    expect(count()).toBe(6);
   });
 
   it('uses six on mobile: the sky, the arrival, two portraits, Leonida and nightlife', () => {

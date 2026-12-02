@@ -1,0 +1,65 @@
+/* Static layout: a vertical stack, the caption under each picture. */
+.vehicles .pinned__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) var(--section-pad);
+}
+
+.vehicles__heading {
+  font-size: var(--text-h2);
+}
+
+.vehicles__track {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gutter) * 2);
+  list-style: none;
+}
+
+.vehicle {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.vehicle picture,
+.vehicle img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.vehicle__caption {
+  margin-top: 0.5rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lead);
+  font-style: italic;
+  line-height: 1.1;
+}
+
+/* Pinned desktop: five frames in a row slide past a stage that holds still. */
+@media (min-width: 1024px) and (min-height: 34.01rem) {
+  [data-motion='full'] .vehicles .pinned__stage {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  [data-motion='full'] .vehicles__heading {
+    padding-inline: var(--gutter);
+  }
+
+  [data-motion='full'] .vehicles__track {
+    width: max-content;
+    flex-direction: row;
+    gap: var(--gutter);
+    padding-inline: var(--gutter);
+  }
+
+  /* 60vw, but never taller than the stage can show. */
+  [data-motion='full'] .vehicle {
+    width: min(60vw, calc((100svh - 14rem) * 1.5));
+    max-width: none;
+    flex: none;
+  }
+}

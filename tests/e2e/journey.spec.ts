@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { animatedState, introDone, scrollToScene, settled, watchProblems } from './support.ts';
+import {
+  animatedState,
+  introDone,
+  scrollToScene,
+  scrollWrapperTo,
+  settled,
+  watchProblems,
+} from './support.ts';
 
 const ARRIVAL = ['descent', 'protagonists', 'leonida'] as const;
 
@@ -162,6 +169,28 @@ test.describe('switching effects', () => {
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
       await settled(page);
       expect(await sceneInView(page)).toBe(`${id}-heading`);
+    });
+  }
+});
+
+test.describe('the nav in the middle of a pin', () => {
+  test.skip(({ isMobile }) => isMobile, 'pinned wrappers are measured at desktop size');
+
+  for (const [selector, id] of [
+    ['.vehicles', 'vehicles'],
+    ['.leonida', 'leonida'],
+    ['.protagonists', 'protagonists'],
+  ] as const) {
+    test(`marks ${id} after a reload in the middle of it`, async ({ page }) => {
+      await page.goto('/');
+      await introDone(page);
+      await scrollWrapperTo(page, selector, 0.55);
+      await page.waitForTimeout(400);
+      await page.reload();
+      await settled(page);
+      await expect(
+        page.getByRole('navigation', { name: 'Scenes' }).locator('[aria-current="location"]'),
+      ).toHaveAttribute('href', `#${id}`);
     });
   }
 });

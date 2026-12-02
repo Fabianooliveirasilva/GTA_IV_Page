@@ -45,7 +45,9 @@ class FakeIntersectionObserver {
 export function intersect(id: string): void {
   act(() => {
     observers.forEach((observer) => {
-      const target = [...observer.targets].find((element) => element.id === id);
+      const target = [...observer.targets].find(
+        (element) => element.id === id || element.querySelector(`:scope > #${id}`),
+      );
       if (!target) return;
       observer.callback(
         [{ target, isIntersecting: true } as unknown as IntersectionObserverEntry],

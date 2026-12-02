@@ -4,6 +4,7 @@ import {
   pixelsAt,
   scrollArrivalTo,
   scrollToScene,
+  scrollWrapperTo,
   settled,
   worstContrast,
 } from './support.ts';
@@ -266,5 +267,71 @@ test.describe('nightlife', () => {
     await settled(page);
     await expect(page.locator('#nightlife-heading')).toHaveCSS('opacity', '1');
     expect(await worstContrast(page, '#nightlife-heading')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+test.describe('vehicles', () => {
+  const frames = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => {
+      const box = (element: Element) => element.getBoundingClientRect();
+      const items = [...document.querySelectorAll('.vehicle')];
+      return {
+        first: { left: box(items[0]!).left, right: box(items[0]!).right },
+        last: { left: box(items.at(-1)!).left, right: box(items.at(-1)!).right },
+        width: window.innerWidth,
+        captions: [...document.querySelectorAll('.vehicle__caption')].map((caption) =>
+          Number(getComputedStyle(caption).opacity),
+        ),
+      };
+    });
+
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the horizontal track is a desktop layout');
+    await page.goto('/');
+    await introDone(page);
+  });
+
+  test('starts on the first frame', async ({ page }) => {
+    await scrollToScene(page, 'vehicles');
+    await settled(page);
+    const state = await frames(page);
+    expect(state.first.left).toBeGreaterThanOrEqual(0);
+    expect(state.first.left).toBeLessThanOrEqual(64);
+    expect(state.captions).toEqual([1, 0, 0, 0, 0]);
+  });
+
+  test('ends on the last frame', async ({ page }) => {
+    await scrollWrapperTo(page, '.vehicles', 1);
+    const state = await frames(page);
+    expect(state.last.right).toBeLessThanOrEqual(state.width + 1);
+    expect(state.last.right).toBeGreaterThanOrEqual(state.width - 64);
+    expect(state.captions).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  test('survives a resize mid-pin', async ({ page }) => {
+    await scrollWrapperTo(page, '.vehicles', 0.5);
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await scrollWrapperTo(page, '.vehicles', 1);
+    const state = await frames(page);
+    expect(state.last.right).toBeLessThanOrEqual(state.width + 1);
+    expect(state.last.right).toBeGreaterThanOrEqual(state.width - 64);
+  });
+
+  test('reads as a still stack on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await introDone(page);
+    await scrollToScene(page, 'vehicles');
+    await settled(page);
+    const state = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth,
+      transform: getComputedStyle(document.querySelector('.vehicles__track')!).transform,
+      captions: [...document.querySelectorAll('.vehicle__caption')].map(
+        (c) => getComputedStyle(c).opacity,
+      ),
+    }));
+    expect(state.overflow).toBeLessThanOrEqual(390);
+    expect(state.transform).toBe('none');
+    expect(state.captions).toEqual(['1', '1', '1', '1', '1']);
   });
 });

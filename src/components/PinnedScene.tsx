@@ -35,7 +35,7 @@ export const PinnedScene = forwardRef<HTMLDivElement, PinnedSceneProps>(function
       style={style}
       data-pin-mobile={pin.mobile === 0 ? 'none' : undefined}
     >
-      <div id={id} className="pinned__rest" />
+      <div id={id} className="pinned__rest" data-scene-span="" />
       <section aria-labelledby={`${id}-heading`} className="pinned__stage">
         {children}
       </section>
