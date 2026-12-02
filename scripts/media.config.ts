@@ -6,6 +6,8 @@ const CENTRE = [0.5, 0.5] as const;
 const landscape = (alt: string): MediaSpec => ({ aspect: [16, 9], focal: CENTRE, alt });
 const portrait = (alt: string): MediaSpec => ({ aspect: [4, 5], focal: [0.5, 0.35], alt });
 const vehicle = (alt: string): MediaSpec => ({ aspect: [3, 2], focal: CENTRE, alt });
+/** Full-height layers: a phone shows them upright. */
+const night = (alt: string): MediaSpec => ({ ...landscape(alt), mobileAspect: [1, 2] });
 /** Tall crops shown inside one letter of the LEONIDA postcard. */
 const letter = (alt: string): MediaSpec => ({
   aspect: [1, 2],
@@ -29,9 +31,9 @@ export const MEDIA_CONFIG: Record<MediaKey, MediaSpec> = {
   'leonida.ambrosia': letter('Ambrosia'),
   'leonida.kalaga': letter('Mount Kalaga National Park'),
   'leonida.vice': letter('Vice City'),
-  'night.l1': landscape('Vice City after dark'),
-  'night.l2': landscape('Neon-lit street in Vice City'),
-  'night.l3': landscape('Vice City nightlife'),
+  'night.l1': night('Vice City after dark'),
+  'night.l2': night('Neon-lit street in Vice City'),
+  'night.l3': night('Vice City nightlife'),
   'veh.cheetah': vehicle("A '95 Grotti Cheetah"),
   'veh.classic': vehicle('A classic car'),
   'veh.squalo': vehicle('A Shitzu Squalo speedboat'),

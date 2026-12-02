@@ -23,7 +23,7 @@ Resolution: no pixel dimensions are printed on the pages. Every preview is reque
 | `protag.jason` | 03 | Jason Duval 01–19 (choose portrait-friendly) | 4:5 / 4:5 | to verify |
 | `protag.lucia` | 03 | Lucia Caminos 01–14 | 4:5 / 4:5 | to verify |
 | `leonida.keys … leonida.vice` | 04 | 6 regional Postcards / region screenshots | ≥ 1:2 tall crops per letter | to verify |
-| `night.l1–l3` | 05 | Vice City night screenshots (subset classified at ingest) | 16:9 | to classify |
+| `night.l1–l3` | 05 | Vice City night screenshots (subset classified at ingest) | 16:9 / 1:2 (S5-3; focal points still centred) | to classify |
 | `veh.cheetah, veh.classic, veh.squalo, veh.enduro, veh.stanier` | 06 | '95 Grotti Cheetah, Classic Car Collection, Shitzu Squalo, Dinka Enduro, '55 Vapid Stanier | 3:2 | to verify |
 | `trailer.poster` | 07 | Local still from screenshots (no video frames extracted) | 16:9 | to verify |
 | `finale.art` | 08 | Jason and Lucia Beach | 21:9 / 4:5 | to verify |
