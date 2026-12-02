@@ -43,6 +43,7 @@ Packages are installed in the sprint that first uses them.
 - **Installed (Sprint 1, 2026-11-30):** react, react-dom, both fonts, vite, plugin-react, typescript, tailwindcss, @tailwindcss/vite, sharp, vitest + coverage, Testing Library, jsdom, eslint stack, prettier, types.
 - **Installed (Sprint 3, 2026-12-01):** lenis 1.3.29 (exact). It is imported dynamically, so it is not part of the initial JS; `npm audit --audit-level=high` reports 0 vulnerabilities.
 - **Pending:** gsap, @gsap/react, @playwright/test, @axe-core/playwright (Sprint 2); @lhci/cli (Sprint 5).
+- **Installed (Sprint 5, 2026-12-02):** @lhci/cli 0.16.1 (exact; bundles Lighthouse 13.6.0; needs Node ≥ 22.19.0, so `engines` moved up); `npm audit --audit-level=high` reports 0 vulnerabilities.
 - Sprint 1 results: `npm audit` 0 vulnerabilities; no package declares install scripts.
 - `eslint-plugin-react` was dropped (no ESLint 10 support); `dangerouslySetInnerHTML` is banned with the built-in `no-restricted-syntax` rule.
 

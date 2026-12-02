@@ -1,5 +1,6 @@
 dist
 coverage
+.lighthouseci
 public/media
 assets-source
 src/config/media.generated.ts

@@ -5,11 +5,12 @@
   "description": "Unofficial fan-made cinematic scroll experience. Not affiliated with Rockstar Games or Take-Two Interactive.",
   "type": "module",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "media": "node scripts/optimize-images.mjs",
     "budgets": "node scripts/check-budgets.mjs",
+    "lhci": "node scripts/lighthouse.mjs",
     "predev": "npm run media",
     "dev": "vite",
     "prebuild": "npm run media",
@@ -42,6 +43,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
