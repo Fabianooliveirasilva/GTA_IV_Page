@@ -56,6 +56,17 @@
     color: var(--ink, var(--scene-ink));
   }
 
+  /* A scene with its own sky: static background and ink, or the page backdrop in full motion. */
+  .sky-scene {
+    background: var(--scene-sky);
+    color: var(--scene-ink);
+  }
+
+  [data-motion='full'] .sky-scene {
+    background: transparent;
+    color: var(--ink, var(--scene-ink));
+  }
+
   .sky {
     position: fixed;
     inset: 0;

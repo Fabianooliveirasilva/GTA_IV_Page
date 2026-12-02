@@ -1,6 +1,6 @@
 import { forwardRef, type CSSProperties, type ReactNode } from 'react';
-import { inkFor } from '../animation/sky.ts';
 import type { SceneId } from '../config/scenes.ts';
+import { skyStyle } from './skyStyle.ts';
 import '../styles/pinned.css';
 
 interface PinnedSceneProps {
@@ -24,7 +24,7 @@ export const PinnedScene = forwardRef<HTMLDivElement, PinnedSceneProps>(function
     '--pin-desktop': pin.desktop,
     '--pin-mobile': pin.mobile,
     '--rest': rest,
-    ...(sky && { '--scene-sky': sky, '--scene-ink': inkFor(sky) }),
+    ...(sky && skyStyle(sky)),
   } as CSSProperties;
   const classes = ['pinned', sky && 'pinned--sky', className].filter(Boolean).join(' ');
 

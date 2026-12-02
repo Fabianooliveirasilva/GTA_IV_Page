@@ -97,6 +97,9 @@ export async function settled(
     '.leonida__image',
     '.leonida__names li',
     '.leonida__night',
+    '.nightlife__layer',
+    '.nightlife__glow',
+    '#nightlife-heading',
   ],
 ) {
   const snapshot = () =>
@@ -177,6 +180,9 @@ export const ANIMATED = [
   '.leonida__image',
   '.leonida__names li',
   '.leonida__night',
+  '.nightlife__layer',
+  '.nightlife__glow',
+  '#nightlife-heading',
 ] as const;
 
 /** The animated properties of every animated element, rounded so float noise cannot differ. */

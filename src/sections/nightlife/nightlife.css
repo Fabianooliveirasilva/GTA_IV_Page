@@ -1,0 +1,61 @@
+.nightlife {
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) var(--gutter);
+}
+
+.nightlife__layers {
+  position: absolute;
+  inset: 0;
+}
+
+/* Taller than the scene, so a layer can drift without showing an edge. */
+.nightlife__layer {
+  position: absolute;
+  inset: -16% 0;
+}
+
+.nightlife__layer picture,
+.nightlife__layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The front layers add their light to the one behind. */
+.nightlife__layer:nth-child(n + 2) {
+  mix-blend-mode: screen;
+}
+
+.nightlife__layer:nth-child(2) {
+  opacity: 0.6;
+}
+
+.nightlife__layer:nth-child(3) {
+  opacity: 0.4;
+}
+
+/* Neon glow: purple from above, magenta from below. */
+.nightlife__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 20% 20%, rgb(123 75 240 / 0.6), transparent 70%),
+    radial-gradient(60% 50% at 80% 85%, rgb(240 56 154 / 0.5), transparent 70%);
+  opacity: 0.5;
+}
+
+.nightlife__copy {
+  position: relative;
+  max-width: 40rem;
+  padding: 1.25rem 1.5rem;
+  background: rgb(11 20 51 / 0.8);
+  color: var(--color-sand);
+}

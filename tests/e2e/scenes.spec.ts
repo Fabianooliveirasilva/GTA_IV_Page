@@ -228,3 +228,43 @@ test.describe('leonida', () => {
     });
   }
 });
+
+test.describe('nightlife', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+  });
+
+  test('layers always cover the scene', async ({ page }) => {
+    for (const position of ['entering', 'leaving'] as const) {
+      await page.evaluate((where) => {
+        const scene = document.querySelector<HTMLElement>('section.nightlife')!;
+        const top = scene.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(
+          0,
+          where === 'entering' ? top - window.innerHeight + 2 : top + scene.offsetHeight - 2,
+        );
+      }, position);
+      await settled(page);
+      const covered = await page.evaluate(() => {
+        const scene = document.querySelector('section.nightlife')!.getBoundingClientRect();
+        const layers = [...document.querySelectorAll('.nightlife__layer')];
+        return (
+          layers.length === 3 &&
+          layers.every((layer) => {
+            const box = layer.getBoundingClientRect();
+            return box.top <= scene.top + 0.5 && box.bottom >= scene.bottom - 0.5;
+          })
+        );
+      });
+      expect(covered, position).toBe(true);
+    }
+  });
+
+  test('arrives with the headline readable', async ({ page }) => {
+    await scrollToScene(page, 'nightlife');
+    await settled(page);
+    await expect(page.locator('#nightlife-heading')).toHaveCSS('opacity', '1');
+    expect(await worstContrast(page, '#nightlife-heading')).toBeGreaterThanOrEqual(4.5);
+  });
+});
