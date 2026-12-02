@@ -1,6 +1,6 @@
 # Sprint 4 — Content scenes 05–08: design
 
-Status: **draft for owner approval** (2026-12-02). Next step after approval: the implementation plan.
+Status: **approved by the owner 2026-12-02** (finale links and the short-screen count amended while planning). Next step after approval: the implementation plan.
 
 ## Intent
 Finish the page: scenes 05 (The city never sleeps), 06 (Vehicles and lifestyle), 07 (Trailer) and 08 (Finale), so all eight scenes of "one day in Leonida" exist, in full motion and as complete static layouts. It is a fan project for the owner's portfolio; the work must look finished and stay inside the legal and performance rules in CLAUDE.md.
@@ -34,12 +34,12 @@ Finish the page: scenes 05 (The city never sleeps), 06 (Vehicles and lifestyle),
 
 **07 Trailer** (no pin). A poster (`trailer.poster`) with a play button (magenta, midnight label), heading "Watch the trailer", and a note under it: *Playing loads YouTube.* The poster scales 0.94 → 1 on enter (reverse on leave, `toggleActions`). Button opens the dialog; the iframe src is `https://www.youtube-nocookie.com/embed/tJbzMqJGH4k?autoplay=1&rel=0` with `allow` and `allowfullscreen`, created on open; close button, Escape and backdrop click close it; focus returns to the button. Video config in `src/config/trailer.ts`: `{ id: 'tJbzMqJGH4k', title: 'Grand Theft Auto VI: An Extended Look' }`. The button reads "Play trailer", its accessible name includes the title. 1 trigger.
 
-**08 Finale** (no pin). The final artwork (`finale.art`, with its mobile crop) opens from a horizontal slit to full height (clip-path) at 40 % visibility; below it "See you in Leonida.", a "Back to the start" link to `#hero`, the official links from `LINKS`, and the existing disclaimer. 1 trigger. The existing `SiteFooter` keeps the legal text; the finale does not duplicate it.
+**08 Finale** (no pin). The final artwork (`finale.art`, with its mobile crop) opens from a horizontal slit to full height (clip-path) at 40 % visibility; below it "See you in Leonida." and a "Back to the start" link to `#hero`. The official links and the disclaimer already live in `SiteFooter`, directly below the finale, and stay there (no duplicate links). 1 trigger.
 
 **Verified trailer ID (A3, 2026-12-02):** `tJbzMqJGH4k`, "Grand Theft Auto VI: An Extended Look", channel Rockstar Games; found as the only YouTube link on rockstargames.com/VI and confirmed through YouTube's oEmbed (author, embed page HTTP 200). Trailer 1, Trailer 2 and the Launch Trailer are served by Rockstar's own player, so no official YouTube ID was found; none is used. The duration (about 27 min) comes from third-party pages and is **not** shown in the UI.
 
 ## Tests (evidence for the acceptance criteria)
-- Integration: each scene's content in reduced motion; trigger counts (desktop 8, mobile 8, reduced 0, short 1); trailer facade (no iframe before click, iframe src and `allow` on open, removed on close, focus returns).
+- Integration: each scene's content in reduced motion; trigger counts (desktop 8, mobile 8, reduced 0, short screens 4: the sky, nightlife, trailer, finale); trailer facade (no iframe before click, iframe src and `allow` on open, removed on close, focus returns).
 - E2E: network log with no request to youtube before the click (AC5); open by click, Enter and Space; Escape closes; vehicles track reaches both ends and every caption is readable at its position; round trip restores every animated element; layout at 360×740, 1440×900 and short screens; links (new tab, `rel`), "Back to the start"; axe at each scene in both motion modes (AC10); visual baselines for 05–08.
 - Existing journey, layout and trigger tests are extended to cover the eight scenes.
 
