@@ -105,8 +105,34 @@ Not yet verified: CI on GitHub.
 - No `robots.txt` (Sprint 7).
 - With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
 
-## Sprint 3 (started 2026-12-01)
+## Sprint 3 (implemented 2026-12-01, awaiting the Opus review gate)
 The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
+
+### Implemented (S3-1 … S3-8 as approved; ADR-0015)
+Scenes 02–04 are scroll-driven in full motion and complete static layouts otherwise: `PinnedScene` (sticky stage + marker), `Arrival` (hero and descent share one pin; the VI window zooms until the measured "I" stroke covers the screen), `Protagonists`, `Leonida`; Lenis behind `FEATURES.smoothScroll` (stays `false`).
+
+### Rulings taken during implementation (not in the plan; check them at the review gate)
+1. **Zoom aims at a narrower "I".** The measured stroke is shrunk to 75 % width and 90 % height before computing the zoom: Chromium places the glyph about 5 px away from where the canvas measures it, and the zoom multiplies that by ~23 (an 80 px strip of the ocean field stayed visible). Cost: a larger zoom (about 30 instead of 24).
+2. **Markers cover their scene** in the static layout (height 100 %), so the IntersectionObserver nav works without pins.
+3. **`PinnedScene`** gained `forwardRef` and an optional `sky` (static background and ink), so scenes keep their own sky in reduced motion.
+4. **Leonida exit:** a midnight overlay rises over the whole stage (0.85–1) while L–I fade and D, A stay; it meets the next scene's sky. Names arrive 0.52–0.72, not 0.55–0.75: the scroll position rounds, and at the rest position the last name was 99.7 % opaque on mobile.
+5. **Names use one tween each, not a stagger:** a GSAP stagger only hides its first target before it starts (found by the round-trip test).
+6. **`InitialScroll`** (new, not in the plan): cold loads of `/#scene` and reloads did not scroll at all, because React renders after the browser's fragment scroll and GSAP's `scrollTo(0, 0)` cancels Chrome's restoration. The position is saved in `history.state` (150 ms after a scroll stops) and restored, or the hash followed, before any scene builds. `MotionProvider` now sets `data-motion` in a component rendered before the scenes for the same reason.
+7. **Tests:** the sky e2e centres a scene (`scrollToSceneCentre`) because markers have no scroll margin; the axe run waits for the smoothed scrub to settle; "nav jumps" use `scrollToScene` (nav links are plain anchors).
+
+### Evidence (local, 2026-12-01)
+- `npm run check`: format, lint, typecheck, 127/127 tests in 22 files, coverage 96.92 % lines (threshold 90), build. Initial JS **127.41 KB gzip** (budget 135).
+- `npx playwright test --workers=1`: 77 passed, 31 skipped by design (desktop-only or mobile-only cases), 6 new visual baselines plus the hero ones.
+- `npm audit --audit-level=high`: 0 vulnerabilities.
+- Trigger counts (integration test): desktop 4, mobile 5, reduced 0, short screens 1.
+- Lighthouse spot run: see PERFORMANCE_PLAN (mobile 99, desktop 100).
+- Screenshots reviewed: Descent, Protagonists, Leonida at 1440×900 and 390×844, plus the static layouts of Protagonists and Leonida.
+- Review: none yet. The Opus gate is next (single-agent rule: the owner switches the model).
+- **Not verified:** Firefox, WebKit, real devices and touch scrolling; legibility over real artwork (placeholder set only); the feel of the VI zoom and of Lenis; a very large zoom (scale ~27 on a full-screen SVG) on low-end GPUs.
+
+### Open (minor)
+- The Protagonists portrait overlap and the Leonida letter size were tuned on placeholder images only.
+- Find-in-page behaviour with Lenis is untested (owner).
 
 ### Lenis A/B (ADR-0003, measured 2026-12-01)
 Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (≈ 5,000 px), Chromium desktop 1440×900, 4× CPU throttle, long animation frames over 50 ms, three runs each, placeholder media:

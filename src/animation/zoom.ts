@@ -44,7 +44,8 @@ export function measureStroke(svg: SVGSVGElement, frame: { width: number; height
   pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const all = pen.measureText(letters.textContent);
   const stroke = pen.measureText('I');
-  const shift = style.transform === 'none' ? 0 : new DOMMatrix(style.transform).m41;
+  const shift =
+    style.transform && style.transform !== 'none' ? new DOMMatrix(style.transform).m41 : 0;
   const centre = frame.width / 2 + shift;
   const inkRight = centre - all.width / 2 + all.actualBoundingBoxRight;
   const inkWidth = stroke.actualBoundingBoxLeft + stroke.actualBoundingBoxRight;

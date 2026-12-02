@@ -42,9 +42,9 @@ Sources for S3-8: <https://www.rockstargames.com/VI/only-in-leonida/lucia> (read
 5. Long jumps (End key, nav across scenes) → every scene settles to its exact end state (T6).
 
 ## Where we stopped (2026-12-01)
-- Plan approved; **no Sprint 3 code written yet.** Next action: Task 1, Step 1.
-- Branch `sprint-3-scroll` (from `main` at `d0644f2`). Uncommitted: this plan and the doc updates closing Sprint 2; include them in the first commit.
-- Last verified: Sprint 2 CI green on `main`. Nothing was rerun after branching.
+- **Tasks 1–8 done** (commits on `sprint-3-scroll`, see `git log`). Next: Opus review gate, then the owner pushes. Rulings and evidence: DECISION_LOG, "Sprint 3".
+- Branch `sprint-3-scroll` (from `main` at `d0644f2`), everything committed, not pushed.
+- Last verified 2026-12-01: `npm run check`, `npx playwright test --workers=1` (77 passed), `npm audit` all green; CI not yet run on this branch.
 - Executor notes: update spec documents as each decision is implemented (ADR-0015 for pinning, Task 8). `task-start`/`task-done` from `executing-plans` work with the `### Task N` headings.
 
 ---

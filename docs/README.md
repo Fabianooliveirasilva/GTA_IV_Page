@@ -1,6 +1,6 @@
 # Vice City — The Experience · Documentation Index
 
-Status: **Phase 2 in progress** (approved 2026-11-30). Sprints 1 and 2 closed; Sprint 3 next.
+Status: **Phase 2 in progress** (approved 2026-11-30). Sprints 1 and 2 closed; Sprint 3 implemented, awaiting the Opus review gate.
 
 | # | Document | Path |
 |---|----------|------|
