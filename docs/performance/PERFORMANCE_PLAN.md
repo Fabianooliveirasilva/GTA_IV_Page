@@ -20,6 +20,9 @@
 |------|-------|-----------|-----|---------------|
 | 2026-11-30 | Sprint 1 shell, React only (no GSAP) | 69.35 KB | 3.19 KB | 78.65 KB (3 files) |
 | 2026-11-30 | Sprint 2 (hero, motion system, GSAP + ScrollTrigger) | 123.45 KB | 4.13 KB | 78.65 KB (3 files) |
+| 2026-12-01 | Sprint 3 (scenes 02–04, pinned foundation) | 127.41 KB | 5.20 KB | 78.65 KB (3 files) |
+
+Lenis is a separate on-demand chunk (6.05 KB JS + 0.22 KB CSS gzip), requested only with the flag or `?smooth=1` on a fine-pointer desktop in full motion.
 
 Lighthouse 13.6.0 spot run, Sprint 2, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
 
@@ -31,6 +34,15 @@ Lighthouse 13.6.0 spot run, Sprint 2, local `vite preview`, placeholder set, med
 Placeholder images are far lighter than real artwork, so LCP and transfer size must be measured again with the final set. SEO loses points because there is no `robots.txt` yet.
 
 **Open risk:** React already measures ~9 KB above its estimate. Adding the estimated GSAP core, ScrollTrigger, SplitText and Lenis (~57 KB) plus scene code (~15 KB) gives ~141 KB, over the 135 KB initial budget. Re-measure in Sprint 2 when GSAP is imported; decide at a review gate (candidates: load Lenis and SplitText lazily).
+
+Lighthouse 13.6.0 spot run, Sprint 3, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
+
+| Preset | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |
+|--------|------|------|----------------|-----|-----|-----|-----|
+| Mobile (simulated) | 99 | 100 | 100 | 92 | 1.59 s | 0.011 | 89 ms |
+| Desktop | 100 | 100 | 100 | 92 | 0.21 s | 0.004 | 1 ms |
+
+**Sprint 3 update:** the initial JS is 127.41 KB, under the 135 KB budget, with scenes 02–04 in the main bundle (S3-5), so no timeline code needed lazy loading. Pinned distance: 360svh desktop (≤ 600), 200svh mobile (≤ 200). ScrollTriggers: desktop 4, mobile 5, reduced 0 (budget 20). Lenis A/B: see DECISION_LOG.
 
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 

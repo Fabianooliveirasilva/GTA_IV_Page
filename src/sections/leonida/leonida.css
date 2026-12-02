@@ -1,0 +1,115 @@
+.leonida .pinned__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) var(--gutter);
+  background: var(--color-dusk);
+  color: var(--color-sand);
+  --cell-gap: var(--gutter);
+}
+
+.leonida__heading {
+  font-size: var(--text-h2);
+}
+
+.leonida__letters {
+  position: relative;
+  display: flex;
+  min-height: clamp(14rem, 40svh, 32rem);
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--cell-gap);
+}
+
+.leonida__row {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  justify-content: center;
+  gap: var(--cell-gap);
+}
+
+/* Each cell is a window: the picture sits under a dusk field with the letter cut out. */
+.leonida__cell {
+  position: relative;
+  min-width: 0;
+  flex: 0 0 calc((100% - 3 * var(--cell-gap)) / 4);
+  container-type: size;
+  overflow: hidden;
+}
+
+.leonida__image {
+  position: absolute;
+  inset: 0 -10%;
+  display: block;
+}
+
+.leonida__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leonida__cell .masked-type {
+  position: absolute;
+  /* A pixel larger than the cell, so the field hides the picture's anti-aliased edge. */
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+}
+
+.leonida__cell .masked-type__field {
+  fill: var(--color-dusk);
+}
+
+.leonida__cell text {
+  font-family: var(--font-display);
+  font-size: min(100cqh, 200cqw);
+  font-weight: 900;
+}
+
+.leonida__names {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem var(--cell-gap);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  list-style: none;
+  text-transform: uppercase;
+}
+
+/* The scene ends in night; it rises over everything and meets the next scene's sky. */
+.leonida__night {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-midnight);
+  opacity: 0;
+}
+
+@media (min-width: 1024px) {
+  .leonida__letters {
+    flex-direction: row;
+  }
+
+  /* One row of seven: the two rows dissolve into their letters. */
+  .leonida__row {
+    display: contents;
+  }
+
+  .leonida__cell {
+    flex: 1 1 0;
+  }
+
+  .leonida__names {
+    grid-template-columns: repeat(7, 1fr);
+    font-size: clamp(1rem, 0.6rem + 0.9vw, 1.5rem);
+  }
+
+  .leonida__names li:last-child {
+    grid-column: span 2;
+  }
+}

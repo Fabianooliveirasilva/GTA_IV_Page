@@ -97,12 +97,66 @@ Not yet verified: CI on GitHub.
 - Lighthouse spot run: see PERFORMANCE_PLAN.
 - Screenshots reviewed: desktop, mobile, reduced motion, open menu, landscape, focus ring.
 - Review: self-review by the implementing agent only (single-agent rule); the next Opus gate is after Sprint 3.
-- **Not yet verified:** CI on GitHub, including the new `browser` job (not pushed); Firefox, WebKit and real devices; legibility over real artwork.
+- **CI green:** PR #1 run 46562649095 on `52c9a35` (`quality` and `browser`: 33 passed, 11 skipped) and `main` run 46563691609 on `d0644f2`. **Sprint 2 closed.**
+- **Not yet verified:** Firefox, WebKit and real devices; legibility over real artwork.
 
 ### Open (minor)
 - The compact scene menu closes on link choice or Escape, not on an outside click or focus leaving it.
 - No `robots.txt` (Sprint 7).
 - With the placeholder set the VI window has little contrast against the ocean field; re-check with final artwork.
+
+## Sprint 3 (implemented 2026-12-01, Opus gate passed with one fix)
+The owner approved the [plan](../delivery/plans/2026-12-01-sprint-3-scroll.md) and decisions **S3-1 to S3-8** (listed there) before implementation. Specs are updated as each one is implemented.
+
+### Implemented (S3-1 … S3-8 as approved; ADR-0015)
+Scenes 02–04 are scroll-driven in full motion and complete static layouts otherwise: `PinnedScene` (sticky stage + marker), `Arrival` (hero and descent share one pin; the VI window zooms until the measured "I" stroke covers the screen), `Protagonists`, `Leonida`; Lenis behind `FEATURES.smoothScroll` (stays `false`).
+
+### Rulings taken during implementation (not in the plan; check them at the review gate)
+1. **Zoom aims at a narrower "I".** The measured stroke is shrunk to 75 % width and 90 % height before computing the zoom: Chromium places the glyph about 5 px away from where the canvas measures it, and the zoom multiplies that by ~23 (an 80 px strip of the ocean field stayed visible). Cost: a larger zoom (about 30 instead of 24).
+2. **Markers cover their scene** in the static layout (height 100 %), so the IntersectionObserver nav works without pins.
+3. **`PinnedScene`** gained `forwardRef` and an optional `sky` (static background and ink), so scenes keep their own sky in reduced motion.
+4. **Leonida exit:** a midnight overlay rises over the whole stage (0.85–1) while L–I fade and D, A stay; it meets the next scene's sky. Names arrive 0.52–0.72, not 0.55–0.75: the scroll position rounds, and at the rest position the last name was 99.7 % opaque on mobile.
+5. **Names use one tween each, not a stagger:** a GSAP stagger only hides its first target before it starts (found by the round-trip test).
+6. **`InitialScroll`** (new, not in the plan): cold loads of `/#scene` and reloads did not scroll at all, because React renders after the browser's fragment scroll and GSAP's `scrollTo(0, 0)` cancels Chrome's restoration. The position is saved in `history.state` (150 ms after a scroll stops) and restored, or the hash followed, before any scene builds. `MotionProvider` now sets `data-motion` in a component rendered before the scenes for the same reason.
+7. **Tests:** the sky e2e centres a scene (`scrollToSceneCentre`) because markers have no scroll margin; the axe run waits for the smoothed scrub to settle; "nav jumps" use `scrollToScene` (nav links are plain anchors).
+
+### Evidence (local, 2026-12-01)
+- `npm run check`: format, lint, typecheck, 127/127 tests in 22 files, coverage 96.92 % lines (threshold 90), build. Initial JS **127.41 KB gzip** (budget 135).
+- `npx playwright test --workers=1`: 77 passed, 31 skipped by design (desktop-only or mobile-only cases), 6 new visual baselines plus the hero ones.
+- `npm audit --audit-level=high`: 0 vulnerabilities.
+- Trigger counts (integration test): desktop 4, mobile 5, reduced 0, short screens 1.
+- Lighthouse spot run: see PERFORMANCE_PLAN (mobile 99, desktop 100).
+- Screenshots reviewed: Descent, Protagonists, Leonida at 1440×900 and 390×844, plus the static layouts of Protagonists and Leonida.
+- Review: Opus gate on 2026-12-01, below.
+- **Not verified:** Firefox, WebKit, real devices and touch scrolling; legibility over real artwork (placeholder set only); the feel of the VI zoom and of Lenis; a very large zoom (scale ~27 on a full-screen SVG) on low-end GPUs.
+
+### Open (minor)
+- The Protagonists portrait overlap and the Leonida letter size were tuned on placeholder images only.
+- Find-in-page behaviour with Lenis is untested (owner).
+
+### Opus review gate (2026-12-01)
+Whole-branch review of `d0644f2..1dca6ed` against the plan's Review Focus, plus behaviour checks in the browser. CI on PR #2 was green (`quality`; `browser`: 69 passed, 25 skipped) before the gate.
+- **Review Focus 1–5:** covered by tests (`layout.spec`, `journey.spec`, `scenes.spec`). Extra browser checks: the Back button after a nav jump restores the position; rotating 412×915 → 915×412 in the middle of Leonida rebuilds cleanly; short screens that still pin (360×560, 320×568, 1024×560, 1280×600) keep every line of scenes 02–04 inside the stage.
+- **Fixed (Important):** pressing "Reduce effects" (or the OS setting changing) in the middle of the page sent the visitor to a different scene, because removing the pins shortens the page (Protagonists → Leonida, Leonida → Vehicles). `MotionAttribute` now keeps the scene whose anchor is nearest and scrolls back to it before the scenes rebuild. Test: `journey.spec` "switching effects" (RED on both projects, then GREEN).
+- **Rulings 1–7 above:** accepted. Ruling 4 changes the look of the Leonida exit (D and A do not stay visible at the very end); that is a design call for the owner.
+- **Minor (deferred, owner decides):**
+  - `InitialScroll` sets `history.scrollRestoration = 'manual'`, but ScrollTrigger restores the original `'auto'` on every refresh, so the line has no effect and its intent is misleading.
+  - Safari throws if `history.replaceState` runs more than 100 times in 30 s. Very slow wheel scrolling (one notch per 150 ms pause) could reach that; the write is not wrapped in `try/catch`.
+  - The faded hero (opacity 0) stays above the descent, so the descent text cannot be selected with the mouse.
+  - The "reduce effects mid-pin" test does not check `.hero`, `.hero__copy`, `.hero__cue-slot` or `.leonida__night`.
+- Evidence after the fix: `npm run check` (127 tests, 96.92 % lines, initial JS 127.58 KB gzip), `npx playwright test --workers=1` 81 passed, 31 skipped.
+- **Verdict:** Sprint 3 passes the gate once CI is green on the fix commit and the owner accepts ruling 4.
+
+### Lenis A/B (ADR-0003, measured 2026-12-01)
+Scripted wheel scroll (100 px every 30 ms) from the top through scenes 01–04 (≈ 5,000 px), Chromium desktop 1440×900, 4× CPU throttle, long animation frames over 50 ms, three runs each, placeholder media:
+
+| | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Native | 0 | 0 | 1 (53 ms) |
+| `?smooth=1` | 0 | 0 | 0 |
+
+No measurable difference, so the keep criterion "no worse than native" holds on this test. Keyboard (PageDown, Space, Tab focus), nav and skip-link anchors, the scenes' end states, reduced motion (no chunk requested) and the no-parameter case (no chunk requested) pass in `tests/e2e/smooth.spec.ts`. **Not checked by a machine:** find-in-page and the feel of the scroll, which the owner should try with `?smooth=1`. The flag `FEATURES.smoothScroll` stays `false`; turning it on is the owner's call.
+Note: the `lenis.on('scroll', ScrollTrigger.update)` call is redundant in this setup (ScrollTrigger already follows the native scroll events Lenis produces); it stays because it is the documented pattern.
 
 ## Phase 1 review gate (Opus, 2026-11-30) — findings
 1. **Fixed:** the desktop pinned distance (3×150vh + vehicles track ≈ 650vh) exceeded the 450vh budget. Pins are now 120vh and the vehicles track is 5×60vw (≈200vh), for ~560vh. The budget is set to ≤ 600vh D in all three docs.

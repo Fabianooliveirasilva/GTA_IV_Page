@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { SCENES } from '../../src/config/scenes.ts';
-import { introDone, scrollToScene } from './support.ts';
+import { introDone, scrollToScene, settled } from './support.ts';
 
 async function seriousViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -24,6 +24,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       if (motion === 'no-preference') await introDone(page);
       for (const scene of SCENES) {
         await scrollToScene(page, scene.id);
+        // The scrub is smoothed: audit the scene once it has settled at its composed state.
+        if (motion === 'no-preference') await settled(page);
         expect(await seriousViolations(page), scene.id).toEqual([]);
       }
     });

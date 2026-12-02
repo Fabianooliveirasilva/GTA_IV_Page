@@ -1,7 +1,14 @@
-import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QUERIES } from '../animation/breakpoints.ts';
+import {
+  SMOOTH_SCROLL_QUERY,
+  smoothScrollWanted,
+  startSmoothScroll,
+} from '../animation/smoothScroll.ts';
+import { FEATURES } from '../config/features.ts';
+import { SCENES } from '../config/scenes.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { MotionContext, type MotionState } from './motion-context.ts';
+import { MotionContext, type MotionMode, type MotionState } from './motion-context.ts';
 
 const STORAGE_KEY = 'vc:reduce-effects';
 
@@ -22,14 +29,68 @@ function savePreference(value: boolean): void {
   }
 }
 
+/** The scene the visitor is at: the one whose anchor (its composed position) is nearest. */
+function nearestScene(): HTMLElement | undefined {
+  let nearest: HTMLElement | undefined;
+  let distance = Infinity;
+  for (const scene of SCENES) {
+    const element = document.getElementById(scene.id);
+    if (!element) continue;
+    const margin = parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+    const gap = Math.abs(element.getBoundingClientRect().top - margin);
+    if (gap < distance) {
+      distance = gap;
+      nearest = element;
+    }
+  }
+  return nearest;
+}
+
+/**
+ * Rendered before every scene, so the attribute (which the pinned layout depends on) is in place
+ * before any scene builds its animation or the page is scrolled to its saved position. Switching
+ * modes changes the page height (pins come and go), so the visitor is kept on the same scene.
+ */
+function MotionAttribute({ mode }: { mode: MotionMode }) {
+  const previous = useRef<MotionMode | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const switching = previous.current !== undefined && previous.current !== mode;
+    previous.current = mode;
+    const anchor = switching ? nearestScene() : undefined;
+    root.dataset['motion'] = mode;
+    anchor?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, [mode]);
+  return null;
+}
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   const systemReduced = useMediaQuery(QUERIES.reduce);
   const [userReduced, setUserReduced] = useState(readPreference);
   const mode = systemReduced || userReduced ? 'reduced' : 'full';
+  const finePointerDesktop = useMediaQuery(SMOOTH_SCROLL_QUERY);
+  const smooth = smoothScrollWanted({
+    flag: FEATURES.smoothScroll,
+    search: window.location.search,
+    mode,
+    finePointerDesktop,
+  });
 
-  useLayoutEffect(() => {
-    document.documentElement.dataset['motion'] = mode;
-  }, [mode]);
+  // Lenis is a separate chunk, requested only when smoothing is wanted.
+  useEffect(() => {
+    if (!smooth) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void startSmoothScroll().then((dispose) => {
+      if (cancelled) dispose();
+      else stop = dispose;
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [smooth]);
 
   const state = useMemo<MotionState>(
     () => ({
@@ -43,5 +104,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     [mode, systemReduced, userReduced],
   );
 
-  return <MotionContext.Provider value={state}>{children}</MotionContext.Provider>;
+  return (
+    <MotionContext.Provider value={state}>
+      <MotionAttribute mode={mode} />
+      {children}
+    </MotionContext.Provider>
+  );
 }

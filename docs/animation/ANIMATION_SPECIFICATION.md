@@ -30,7 +30,7 @@ SplitText with `aria: "auto"` (keeps an accessible label on the parent) and `typ
 All scroll motion uses `scrub` or `toggleActions: "play none none reverse"`. One-shot `once: true` is allowed only for the hero intro (time-based, not scroll-based).
 
 ## Pinning policy
-A pin is allowed only when the content must hold still while a transformation completes. Pins in v1: Hero→Descent, Protagonists, Leonida, Vehicles (desktop only). Total pinned distance ≤ 600vh on desktop (planned 3×120 + ~200 = ~560vh) and ≤ 200vh on mobile. Mobile vehicles: a vertical stack with reveals, no horizontal pin.
+Pins are CSS `position: sticky` inside a taller wrapper (ADR-0015, S3-1); ScrollTrigger only scrubs a timeline of duration 1 over the wrapper. Each pinned scene puts its `id` on a marker element at its composed position, so anchors, the nav and the sky agree. Screens shorter than 34rem do not pin (S3-6). A pin is allowed only when the content must hold still while a transformation completes. Pins in v1: Hero→Descent, Protagonists, Leonida, Vehicles (desktop only). Total pinned distance ≤ 600vh on desktop (planned 3×120 + ~200 = ~560vh) and ≤ 200vh on mobile. Mobile vehicles: a vertical stack with reveals, no horizontal pin.
 
 ## Cleanup
 - All tweens and triggers are created inside `useGSAP` scope, so they are reverted on unmount and on matchMedia change.

@@ -41,7 +41,7 @@ Folders from the brief that were dropped as unnecessary: `components/common|navi
 3. **Markup is complete without JS animation.** Initial hidden states are set by GSAP (`gsap.set`) at runtime, never by CSS, so a JS failure leaves content visible.
 4. **LCP safety:** the hero image is visible at first paint (never `opacity: 0`). The intro animates overlays, light and type only.
 5. **Refresh discipline:** one `ScrollTrigger.refresh()` after `document.fonts.ready` and after lazy sections mount. Images carry explicit `width`/`height`, so there are no layout-driven refresh storms.
-6. **Lazy loading:** scenes 3–8 are `React.lazy` chunks. They are mounted by an IntersectionObserver sentinel 1.5 viewports ahead, with fixed-height placeholders to keep pin calculations stable (refresh after mount).
+6. **Lazy loading (revised in Sprint 3, S3-5):** scenes stay in the main bundle so their full content is always in the DOM; only Lenis is loaded on demand. If the initial JS exceeds 135 KB gzip, lazy-load timeline code. The rest of this item is the original plan, kept for the later scenes: scenes 3–8 were to be `React.lazy` chunks. They are mounted by an IntersectionObserver sentinel 1.5 viewports ahead, with fixed-height placeholders to keep pin calculations stable (refresh after mount).
 7. **No scroll listeners** outside ScrollTrigger (and Lenis, if enabled).
 
 ## Asset set switching (F8)

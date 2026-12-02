@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SCENES } from '../../src/config/scenes.ts';
-import { introDone, scrollToScene, watchProblems } from './support.ts';
+import { introDone, scrollToScene, scrollToSceneCentre, watchProblems } from './support.ts';
 
 test('loads cleanly, with no console errors, failures or third-party requests', async ({
   page,
@@ -21,7 +21,7 @@ test('shows the artwork from the first paint and downloads it once', async ({ pa
     if (request.url().includes('/hero.art')) hero.push(request.url());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const artwork = page.locator('#hero img');
+  const artwork = page.locator('section.hero img');
   await artwork.waitFor({ state: 'visible' });
 
   const lowestOpacity = await artwork.evaluate((image) => {
@@ -40,7 +40,7 @@ test('shows the artwork from the first paint and downloads it once', async ({ pa
 
 test('lets the visitor scroll during the intro, which then completes', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#hero h1').waitFor();
+  await page.locator('.hero h1').waitFor();
   await page.keyboard.press('PageDown');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await introDone(page);
@@ -48,7 +48,7 @@ test('lets the visitor scroll during the intro, which then completes', async ({ 
 
 test('finishes the intro within its time budget', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#hero h1').waitFor();
+  await page.locator('.hero h1').waitFor();
   const started = Date.now();
   await introDone(page);
   // 1.6 s of animation plus slack for a busy test machine.
@@ -87,10 +87,10 @@ test('changes the sky with the scroll position and keeps text in step', async ({
   await introDone(page);
   const sky = page.locator('.sky');
 
-  await scrollToScene(page, 'protagonists');
-  await page.evaluate(() => window.scrollBy(0, 56));
+  // A scene's sky is exact where the scene is centred: its top when pinned, its middle when tall.
+  await scrollToSceneCentre(page, 'protagonists');
   await expect(sky).toHaveCSS('background-color', 'rgb(255, 122, 147)');
-  await expect(page.locator('#protagonists')).toHaveCSS('color', 'rgb(11, 20, 51)');
+  await expect(page.locator('#protagonists-heading')).toHaveCSS('color', 'rgb(11, 20, 51)');
 
   await scrollToScene(page, 'nightlife');
   await page.evaluate(() => window.scrollBy(0, 56));
@@ -98,8 +98,8 @@ test('changes the sky with the scroll position and keeps text in step', async ({
   await expect(page.locator('#nightlife')).toHaveCSS('color', 'rgb(251, 241, 236)');
 
   // Scrolling back restores the earlier sky exactly.
-  await scrollToScene(page, 'protagonists');
-  await page.evaluate(() => window.scrollBy(0, 56));
+  // A scene's sky is exact where the scene is centred: its top when pinned, its middle when tall.
+  await scrollToSceneCentre(page, 'protagonists');
   await expect(sky).toHaveCSS('background-color', 'rgb(255, 122, 147)');
 });
 
@@ -111,7 +111,7 @@ test.describe('reduced motion', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
     await expect(page.locator('.sky')).toBeHidden();
     await expect(page.locator('#nightlife')).toHaveCSS('background-color', 'rgb(11, 20, 51)');
-    await expect(page.locator('#hero .hero__window')).toHaveCSS('transform', 'none');
+    await expect(page.locator('.hero .hero__window')).toHaveCSS('transform', 'none');
     await expect(page.getByRole('button', { name: 'Reduce effects' })).toBeDisabled();
   });
 });

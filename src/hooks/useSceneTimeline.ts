@@ -5,6 +5,8 @@ import { useMotion } from '../app/motion-context.ts';
 
 export interface MotionEnv {
   isDesktop: boolean;
+  /** False on screens too short to pin; scenes then show their static layout. */
+  canPin: boolean;
 }
 
 /** Must be a module-level function, so the scene is only rebuilt when the motion setup changes. */
@@ -21,8 +23,12 @@ export function useSceneTimeline(scope: RefObject<HTMLElement | null>, build: Bu
 
       const media = gsap.matchMedia();
       media.add(
-        { desktop: QUERIES.desktop, mobile: QUERIES.mobile },
-        (context) => build(element, { isDesktop: Boolean(context.conditions?.['desktop']) }),
+        { desktop: QUERIES.desktop, mobile: QUERIES.mobile, short: QUERIES.short },
+        (context) =>
+          build(element, {
+            isDesktop: Boolean(context.conditions?.['desktop']),
+            canPin: !context.conditions?.['short'],
+          }),
         element,
       );
       return () => media.revert();

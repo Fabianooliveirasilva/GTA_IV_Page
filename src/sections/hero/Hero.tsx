@@ -16,10 +16,12 @@ export function Hero({ scene }: { scene: SceneConfig }) {
   useSceneTimeline(ref, build);
 
   return (
-    <section ref={ref} id={scene.id} aria-labelledby="hero-heading" className="hero">
+    <section ref={ref} aria-labelledby="hero-heading" className="hero">
       <ResponsiveImage media="hero.art" sizes="100vw" priority className="hero__art" />
       <div className="hero__light" aria-hidden="true" />
-      <MaskedType text="VI" className="hero__window" />
+      <div className="hero__zoom">
+        <MaskedType text="VI" className="hero__window" />
+      </div>
       <div className="hero__leak" aria-hidden="true" />
 
       <div className="hero__copy">
@@ -31,10 +33,12 @@ export function Hero({ scene }: { scene: SceneConfig }) {
         </div>
       </div>
 
-      <a className="hero__cue site-link" href="#descent">
-        <span>Scroll to begin</span>
-        <Icon name="arrow-down" />
-      </a>
+      <div className="hero__cue-slot">
+        <a className="hero__cue site-link" href="#descent">
+          <span>Scroll to begin</span>
+          <Icon name="arrow-down" />
+        </a>
+      </div>
     </section>
   );
 }

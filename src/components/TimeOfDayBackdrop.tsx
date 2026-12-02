@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { colorAt, inkFor, type SkyStop } from '../animation/sky.ts';
+import { refreshWhenFontsReady } from '../animation/refresh.ts';
 import { ScrollTrigger, useGSAP } from '../animation/registerPlugins.ts';
 import { useMotion } from '../app/motion-context.ts';
 import type { SceneConfig } from '../config/scenes.ts';
@@ -50,8 +51,7 @@ export function TimeOfDayBackdrop({ scenes }: { scenes: readonly SceneConfig[] }
           paint();
         },
       });
-      // Web fonts change text heights, and with them every scene position.
-      void document.fonts?.ready.then(() => ScrollTrigger.refresh());
+      refreshWhenFontsReady();
       stops = measure(scenes);
       paint();
 

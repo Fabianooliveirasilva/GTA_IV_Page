@@ -1,0 +1,35 @@
+/*
+ * Static layout (reduced motion, short screens): the hero, then the descent, in normal flow.
+ * Both markers cover their own scene, so anchors and the nav work without any script.
+ */
+.arrival__hero-rest {
+  height: max(100svh, 20rem);
+}
+
+.arrival__descent-rest {
+  top: max(100svh, 20rem);
+  height: auto;
+  bottom: 0;
+}
+
+/* Full layout: both scenes stack in the pinned stage, the hero above the descent. */
+@media (min-height: 34.01rem) {
+  [data-motion='full'] .arrival .arrival__hero-rest {
+    top: 0;
+    height: 100svh;
+  }
+  [data-motion='full'] .arrival .arrival__descent-rest {
+    top: var(--pin);
+    height: 100svh;
+    bottom: auto;
+  }
+  [data-motion='full'] .arrival__stage > * {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+  }
+  [data-motion='full'] .arrival__stage > .hero {
+    z-index: 2;
+  }
+}
