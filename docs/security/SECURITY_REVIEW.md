@@ -32,6 +32,8 @@ upgrade-insecure-requests
 ```
 Notes: GSAP and React write styles via CSSOM (`element.style`), which CSP `style-src` does not block. `data:` in `img-src` covers the LQIP. If Vite emits any inline style or script in the production HTML, we fix the build rather than add `'unsafe-inline'`. This is verified in Sprint 6 with zero CSP violations in the console.
 
+The local `vite preview` serves the same `_headers` file with one difference (S6-3): it leaves out `upgrade-insecure-requests`, because on plain-http `localhost` Safari upgrades the page's own files to https and nothing loads.
+
 ## Other headers
-`Strict-Transport-Security: max-age=63072000; includeSubDomains` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()` · `Cross-Origin-Opener-Policy: same-origin`.
+`Strict-Transport-Security: max-age=63072000; includeSubDomains` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy: camera=(), microphone=(), geolocation=()` (S6-3: `interest-cohort=()` was dropped, Chromium warns that the feature does not exist) · `Cross-Origin-Opener-Policy: same-origin`.
 Cache: `/assets/*` and `/media/*` → `public, max-age=31536000, immutable`. `index.html` → `no-cache`.

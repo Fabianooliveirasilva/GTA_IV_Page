@@ -54,7 +54,7 @@ export function TrailerPlayer({ video }: TrailerPlayerProps) {
             <iframe
               title={video.title}
               src={embedUrl(video.id)}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
             />

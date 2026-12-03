@@ -35,8 +35,17 @@ export async function worstContrast(page: Page, selector: string): Promise<numbe
   const target = page.locator(selector);
   await target.scrollIntoViewIfNeeded();
   const color = await target.evaluate((element) => getComputedStyle(element).color);
-  const shot = await target.screenshot({
-    style: '* { color: transparent !important; text-shadow: none !important; }',
+  // A constructed sheet: the content security policy rightly blocks an injected <style>, which is
+  // what Playwright's `style` screenshot option adds.
+  const shot = await page
+    .evaluate(() => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('* { color: transparent !important; text-shadow: none !important; }');
+      document.adoptedStyleSheets = [sheet];
+    })
+    .then(() => target.screenshot());
+  await page.evaluate(() => {
+    document.adoptedStyleSheets = [];
   });
   return page.evaluate(
     async ({ base64, textColor }) => {
