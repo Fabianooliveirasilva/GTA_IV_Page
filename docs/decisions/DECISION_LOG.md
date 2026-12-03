@@ -207,3 +207,45 @@ The first job of the sprint, the mobile TBT miss. Only this item is done; the re
 
 ### Sprint 5 plan (owner approved 2026-12-02)
 [Plan](../delivery/plans/2026-12-02-sprint-5-performance.md), with **S5-2** (every Lighthouse target fails CI, TBT included, median of 3), **S5-3** (1:2 mobile crops for `night.l1`–`l3`; focal tuning waits for the real artwork), **S5-4** (`content-visibility` only if median mobile TBT drops ≥ 20 ms with no scroll-position drift) and **S5-5** (the weak-device "reduce effects" suggestion moves to Sprint 7).
+
+### Sprint 5 implemented (2026-12-02), awaiting the Opus gate
+Done: budget check with 2 font preloads (the preloads promised by ADR-0012 were missing until now), Lighthouse CI, 1:2 night crops, overflow and pin tests (with a WebKit iPhone 14 project), heap, re-render and transfer tests, scroll profile.
+
+| AC | Result | Evidence and limits |
+|----|--------|---------------------|
+| AC8 Lighthouse targets | Met locally | `npm run lhci` exit 0; mobile perf 99, TBT 78 ms; desktop 100. **Not yet run in CI.** |
+| AC9 budgets | Met | `npm run budgets` all ok (initial JS 127.92 KB); full scroll 0.27 MB. Placeholder images only. |
+| AC11 overflow and pins | Met in emulation | No overflow at 9 sizes; pins hold and release on desktop, Pixel 7 and WebKit iPhone 14. **No real device.** |
+| AC13 heap | Met (Chromium) | +4.1% after three round trips (limit 10%). |
+
+- **S5-2:** every target is an error with median aggregation; the gate was seen failing with TBT set to 1 ms.
+- **S5-3:** crops added; the `nightlife-390` baseline did not change.
+- **S5-4:** `content-visibility` dropped (9 ms gain, 20 needed).
+- **S5-5:** deferred to Sprint 7.
+- **Scroll profile (4× CPU):** not clean. Two desktop frames of 51 ms in 2 of 3 runs; see PERFORMANCE_PLAN.
+- **Rulings during execution:** budgets use Node zlib; one runner script for both Lighthouse presets; protagonists is pinned on desktop only (the plan said every screen); CI `browser` timeout 15 → 25 min; the early-nav test needed an absolute assertion (as planned it passed with deferred builds disabled).
+- **Evidence:** `npm run check` (158 tests); `npx playwright test --workers=1` 152 passed, 64 skipped by design; `npm audit --audit-level=high` 0; `npm run budgets`; `npm run lhci`.
+- **Review:** self-review by the implementing agent (single-agent rule). The Opus gate is the independent review.
+- **For the owner to check by hand:** a real iPhone (pins while the address bar collapses), INP in DevTools at 4× CPU.
+- **Sprint 4 CI:** the first run of PR #4 failed on the unclipped-layout race; the test fix was cherry-picked to `sprint-4-content` (`4b2ecab`).
+- **CI (PR #5, run 47000808758, commit `a1c9db3`):** `quality`, `browser` (136 passed, 50 skipped; visual tests excluded) and `lighthouse` all passed. Lighthouse medians of 3: mobile perf 100, LCP 0.93 s, CLS 0.000, TBT 39 ms; desktop perf 100, TBT 0 ms. One of the three mobile runs had TBT 1114 ms (the first, at benchmarkIndex 2059 against about 2500 for the others), so a slow runner start could fail the gate if it hit two runs. This replaces "not yet run in CI" for AC8 above.
+- **Merge order:** PR #5 was merged into `main` on 2026-12-02, **before** the Opus gate; gate fixes go in a new PR. It also carried all of Sprint 4, so PR #4 has nothing left to add.
+
+### Opus review gate, Sprint 5 (2026-12-02)
+Whole-range review of Sprints 4 and 5 (`bc25058..3bcf192`; Sprint 4 had no gate of its own) against the plan's Review Focus and the Sprint 4 rulings. Evidence used: CI run 47000808758 on `a1c9db3` (all three jobs green), the local runs recorded above, and the `main` push run (quality and lighthouse green; browser still running when the gate was written). No code changed after `a1c9db3`.
+
+- **ADR-0017 (deferred builds):** sound. The deferred `media.add` runs outside the `useGSAP` context, but the hook's returned cleanup (`clearTimeout` + `media.revert()`) is registered by `@gsap/react` and runs on unmount, on a mode change and on `revertOnUpdate`; the integration tests cover the pending-build cases. A scene that straddles the viewport counts as on screen, so a reload mid-page never flashes its end state; Review Focus 1 is covered by `pins.spec`.
+- **Review Focus 2–4:** covered (rotation test, crop swap test, `benchmarkIndex` in every Lighthouse summary). Focus 5 (real iPhone address bar) stays a manual check for the owner.
+- **Budget and Lighthouse scripts, CI jobs:** no defects found. Actions are pinned by SHA, reports stay on disk and in the artifact, permissions stay `contents: read`.
+- **Sprint 4 rulings 1–7:** accepted. Ruling 5 (AC6 met by the footer right below the finale) is accepted; vehicle captions still need A2.
+- **No Critical or Important code finding.**
+- **Risk for the owner (proposal S5-6):** in CI, the first mobile Lighthouse run had TBT 1114 ms while the other two had 34 and 39. The median of 3 absorbs one cold run; two would fail the build with no code cause. Option: median of 5 (needs a change to the PERFORMANCE_PLAN target, so the owner's approval). Until then, a red `lighthouse` job is re-run once and its TBT runs are read before anything is changed.
+- **Minor (deferred, owner decides):**
+  - The hero budget measures the largest desktop AVIF. With real artwork the pipeline will also produce a 3200w file, while the budget is defined for 2560w, so it could fail falsely after A2. Decide when the real set lands (measure the 2560w file, or cap `hero.art` at 2560).
+  - `npm run lhci` fails locally if another Vite preview is running (Vite 8.4 refuses a second one).
+  - The visual baselines cannot see crop changes on placeholder images (accepted risk 3 of the Phase 1 gate).
+  - Two desktop frames of 51 ms in the 4× CPU profile (accepted as measured).
+  - The four Sprint 3 minors are still open.
+- **Process:** PR #5 was merged before this gate. PR #4 (Sprint 4) is fully contained in `main` and can be closed without merging.
+- **Verdict:** passed. **Sprint 5 closed** once the `main` run finishes green.
+
