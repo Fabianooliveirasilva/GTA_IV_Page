@@ -18,11 +18,13 @@ const savedScroll = (): number | undefined => {
  */
 export function InitialScroll() {
   useLayoutEffect(() => {
-    window.history.scrollRestoration = 'manual';
-
     const remember = () => {
       const state = (window.history.state as SavedScroll | null) ?? {};
-      window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
+      try {
+        window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
+      } catch {
+        // Safari limits how often history can be written; the next pause saves the position.
+      }
     };
     const onHide = () => {
       if (document.visibilityState === 'hidden') remember();

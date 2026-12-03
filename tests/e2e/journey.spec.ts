@@ -51,6 +51,25 @@ test.describe('journey', () => {
     expect(await animatedState(page)).toBe(before);
   });
 
+  test('the descent text can be selected', async ({ page }) => {
+    await page.goto('/');
+    await introDone(page);
+    await scrollToScene(page, 'descent');
+    await settled(page);
+    // The faded hero sits above the descent: it must not swallow the pointer.
+    const hit = await page.locator('#descent-heading').evaluate((heading) => {
+      const box = heading.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return Boolean(top && heading.contains(top));
+    });
+    expect(hit).toBe(true);
+
+    // Back at the start the hero takes the pointer again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settled(page);
+    await expect(page.locator('.hero')).toHaveCSS('pointer-events', 'auto');
+  });
+
   test('reload and deep link land composed', async ({ page }) => {
     await page.goto('/#leonida');
     await settled(page);
@@ -97,6 +116,9 @@ test.describe('journey', () => {
         return problems;
       },
       [
+        '.hero',
+        '.hero__copy',
+        '.hero__cue-slot',
         '.hero__zoom',
         '.hero__art',
         '.descent__copy',
@@ -116,6 +138,9 @@ test.describe('journey', () => {
       ],
     );
     expect(leftovers).toEqual([]);
+    await expect(page.locator('.hero')).toHaveCSS('pointer-events', 'auto');
+    // The night that ends Leonida belongs to the animation: the static layout has none.
+    await expect(page.locator('.leonida__night')).toHaveCSS('opacity', '0');
   });
 
   test('End key then nav jumps settle exactly', async ({ page }) => {
