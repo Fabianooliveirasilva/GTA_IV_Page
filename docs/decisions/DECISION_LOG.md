@@ -249,3 +249,8 @@ Whole-range review of Sprints 4 and 5 (`bc25058..3bcf192`; Sprint 4 had no gate 
 - **Process:** PR #5 was merged before this gate. PR #4 (Sprint 4) is fully contained in `main` and can be closed without merging.
 - **Verdict:** passed. **Sprint 5 closed** once the `main` run finishes green.
 
+## Sprint 6 (started 2026-12-02, branch `sprint-6-qa`)
+
+### Sprint 6 plan (owner approved 2026-12-02)
+[Plan](../delivery/plans/2026-12-02-sprint-6-qa-security.md), with **S6-1** (five browser projects on every PR, in parallel), **S6-2** (CI visual baselines as a second set), **S6-3** (narrow `Permissions-Policy` or the preview-only `upgrade-insecure-requests` only on an observed failure, recorded), **S6-4** (Lighthouse median of 5) and **S6-5** (fix the four Sprint 3 minors).
+
