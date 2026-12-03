@@ -228,4 +228,6 @@ Done: budget check with 2 font preloads (the preloads promised by ADR-0012 were 
 - **Review:** self-review by the implementing agent (single-agent rule). The Opus gate is the independent review.
 - **For the owner to check by hand:** a real iPhone (pins while the address bar collapses), INP in DevTools at 4× CPU.
 - **Sprint 4 CI:** the first run of PR #4 failed on the unclipped-layout race; the test fix was cherry-picked to `sprint-4-content` (`4b2ecab`).
+- **CI (PR #5, run 47000808758, commit `a1c9db3`):** `quality`, `browser` (136 passed, 50 skipped; visual tests excluded) and `lighthouse` all passed. Lighthouse medians of 3: mobile perf 100, LCP 0.93 s, CLS 0.000, TBT 39 ms; desktop perf 100, TBT 0 ms. One of the three mobile runs had TBT 1114 ms (the first, at benchmarkIndex 2059 against about 2500 for the others), so a slow runner start could fail the gate if it hit two runs. This replaces "not yet run in CI" for AC8 above.
+- **Merge order:** PR #5 was merged into `main` on 2026-12-02, **before** the Opus gate; gate fixes go in a new PR. It also carried all of Sprint 4, so PR #4 has nothing left to add.
 
