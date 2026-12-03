@@ -17,8 +17,18 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    // iOS Safari emulation, for the sticky pins only (AC11).
-    { name: 'ios', testMatch: 'e2e/pins.spec.ts', use: { ...devices['iPhone 14'] } },
+    // The wider matrix (S6-1). Visual baselines stay on the two Chromium projects.
+    { name: 'ios', testMatch: 'e2e/**/*.spec.ts', use: { ...devices['iPhone 14'] } },
+    {
+      name: 'firefox',
+      testMatch: 'e2e/**/*.spec.ts',
+      use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'webkit',
+      testMatch: 'e2e/**/*.spec.ts',
+      use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } },
+    },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

@@ -33,7 +33,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 }
 
 test('has no serious violation with the compact menu open', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobile', 'the menu is compact only on small screens');
+  test.skip(!info.project.use.isMobile, 'the menu is compact only on small screens');
   await page.goto('/');
   await introDone(page);
   await page.getByRole('button', { name: 'Scenes' }).click();
