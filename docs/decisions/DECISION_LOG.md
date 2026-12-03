@@ -231,3 +231,21 @@ Done: budget check with 2 font preloads (the preloads promised by ADR-0012 were 
 - **CI (PR #5, run 47000808758, commit `a1c9db3`):** `quality`, `browser` (136 passed, 50 skipped; visual tests excluded) and `lighthouse` all passed. Lighthouse medians of 3: mobile perf 100, LCP 0.93 s, CLS 0.000, TBT 39 ms; desktop perf 100, TBT 0 ms. One of the three mobile runs had TBT 1114 ms (the first, at benchmarkIndex 2059 against about 2500 for the others), so a slow runner start could fail the gate if it hit two runs. This replaces "not yet run in CI" for AC8 above.
 - **Merge order:** PR #5 was merged into `main` on 2026-12-02, **before** the Opus gate; gate fixes go in a new PR. It also carried all of Sprint 4, so PR #4 has nothing left to add.
 
+### Opus review gate, Sprint 5 (2026-12-02)
+Whole-range review of Sprints 4 and 5 (`bc25058..3bcf192`; Sprint 4 had no gate of its own) against the plan's Review Focus and the Sprint 4 rulings. Evidence used: CI run 47000808758 on `a1c9db3` (all three jobs green), the local runs recorded above, and the `main` push run (quality and lighthouse green; browser still running when the gate was written). No code changed after `a1c9db3`.
+
+- **ADR-0017 (deferred builds):** sound. The deferred `media.add` runs outside the `useGSAP` context, but the hook's returned cleanup (`clearTimeout` + `media.revert()`) is registered by `@gsap/react` and runs on unmount, on a mode change and on `revertOnUpdate`; the integration tests cover the pending-build cases. A scene that straddles the viewport counts as on screen, so a reload mid-page never flashes its end state; Review Focus 1 is covered by `pins.spec`.
+- **Review Focus 2–4:** covered (rotation test, crop swap test, `benchmarkIndex` in every Lighthouse summary). Focus 5 (real iPhone address bar) stays a manual check for the owner.
+- **Budget and Lighthouse scripts, CI jobs:** no defects found. Actions are pinned by SHA, reports stay on disk and in the artifact, permissions stay `contents: read`.
+- **Sprint 4 rulings 1–7:** accepted. Ruling 5 (AC6 met by the footer right below the finale) is accepted; vehicle captions still need A2.
+- **No Critical or Important code finding.**
+- **Risk for the owner (proposal S5-6):** in CI, the first mobile Lighthouse run had TBT 1114 ms while the other two had 34 and 39. The median of 3 absorbs one cold run; two would fail the build with no code cause. Option: median of 5 (needs a change to the PERFORMANCE_PLAN target, so the owner's approval). Until then, a red `lighthouse` job is re-run once and its TBT runs are read before anything is changed.
+- **Minor (deferred, owner decides):**
+  - The hero budget measures the largest desktop AVIF. With real artwork the pipeline will also produce a 3200w file, while the budget is defined for 2560w, so it could fail falsely after A2. Decide when the real set lands (measure the 2560w file, or cap `hero.art` at 2560).
+  - `npm run lhci` fails locally if another Vite preview is running (Vite 8.4 refuses a second one).
+  - The visual baselines cannot see crop changes on placeholder images (accepted risk 3 of the Phase 1 gate).
+  - Two desktop frames of 51 ms in the 4× CPU profile (accepted as measured).
+  - The four Sprint 3 minors are still open.
+- **Process:** PR #5 was merged before this gate. PR #4 (Sprint 4) is fully contained in `main` and can be closed without merging.
+- **Verdict:** passed. **Sprint 5 closed** once the `main` run finishes green.
+
