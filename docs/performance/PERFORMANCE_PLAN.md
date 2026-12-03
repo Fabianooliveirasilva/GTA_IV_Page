@@ -21,6 +21,7 @@
 | 2026-11-30 | Sprint 1 shell, React only (no GSAP) | 69.35 KB | 3.19 KB | 78.65 KB (3 files) |
 | 2026-11-30 | Sprint 2 (hero, motion system, GSAP + ScrollTrigger) | 123.45 KB | 4.13 KB | 78.65 KB (3 files) |
 | 2026-12-01 | Sprint 3 (scenes 02–04, pinned foundation) | 127.41 KB | 5.20 KB | 78.65 KB (3 files) |
+| 2026-12-02 | Sprint 4 (scenes 05–08, trailer dialog) | 128.77 KB | 5.85 KB | 78.65 KB (3 files) |
 
 Lenis is a separate on-demand chunk (6.05 KB JS + 0.22 KB CSS gzip), requested only with the flag or `?smooth=1` on a fine-pointer desktop in full motion.
 
@@ -44,6 +45,36 @@ Lighthouse 13.6.0 spot run, Sprint 3, local `vite preview`, placeholder set, med
 
 **Sprint 3 update:** the initial JS is 127.41 KB, under the 135 KB budget, with scenes 02–04 in the main bundle (S3-5), so no timeline code needed lazy loading. Pinned distance: 360svh desktop (≤ 600), 200svh mobile (≤ 200). ScrollTriggers: desktop 4, mobile 5, reduced 0 (budget 20). Lenis A/B: see DECISION_LOG.
 
+Lighthouse 13.6.0 spot run, Sprint 4, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
+
+| Preset | Perf | A11y | Best practices | SEO | LCP | CLS | TBT |
+|--------|------|------|----------------|-----|-----|-----|-----|
+| Mobile (simulated) | 93 | 100 | 100 | 92 | 1.60 s | 0.011 | **289 ms** |
+| Desktop | 100 | 100 | 100 | 92 | 0.21 s | 0.004 | 48 ms |
+
+**Sprint 4 update, an open miss:** mobile TBT is 289 ms against the ≤ 200 ms target (Sprint 3: 89 ms), and the score fell from 99 to 93 (still ≥ 90). All three mobile runs agree (94, 93, 91). The long task at startup grew from 219 ms to 440 ms in the main bundle, and Style & Layout from 506 ms to 781 ms: all eight scenes now mount and build their timelines at once. Initial JS is 128.77 KB (budget 135). Per the measurement discipline this is a failing item, not a budget to loosen; it is the first job of Sprint 5 (candidates: build each scene's timeline only when it is near the viewport, `content-visibility` on the non-pinned scenes with an exact intrinsic size, lazy-load timeline code, split the first long task). Trigger counts: desktop 8, mobile 8, short screens 4, reduced 0. Pinned distance: 560svh desktop (≤ 600), 200svh mobile (≤ 200).
+
+Lighthouse 13.6.0, Sprint 5 (deferred scene builds, ADR-0017), same session and machine as the "before" build (Sprint 4), runs alternated, placeholder set, medians of 7 (mobile) and 3 (desktop); the median-TBT [reports](reports/) are stored:
+
+| Preset | Build | Perf | LCP | CLS | TBT | TBT range |
+|--------|-------|------|-----|-----|-----|-----------|
+| Mobile (simulated) | before | 92 | 1.59 s | 0.011 | 313 ms | 179–596 ms |
+| Mobile (simulated) | after | 96 | 1.61 s | 0.011 | **194 ms** | 107–394 ms |
+| Desktop | before | 100 | 0.21 s | 0.004 | 41 ms | 30–59 ms |
+| Desktop | after | 100 | 0.21 s | 0.004 | 12 ms | 9–15 ms |
+
+The mobile target (≤ 200 ms) is met by the median **with little margin**: 3 of the 7 runs were above it. TBT on this machine moves a lot with its state (Lighthouse `benchmarkIndex` 1538–1971 in these runs; the same Sprint 4 build gave medians from about 146 to 313 ms on this day), so builds are only comparable when their runs are alternated. The 289 ms recorded for Sprint 4 and the 89 ms for Sprint 3 were taken under different conditions. Root cause of the Sprint 4 regression: the single startup task that mounted all scenes and built all timelines (Sprint 3 vs Sprint 4, alternated: 149 vs 280 ms). To confirm on a stable machine when LHCI runs in CI.
+
+Scroll profile, Sprint 5 (`scripts/profile-scroll.mjs`, 2026-12-02): long animation frames over 50 ms while wheel-scrolling the whole page at 4× CPU, headless Chromium without a GPU, starting 2 s after load.
+
+| Run | Desktop 1440×900 | Pixel 7 |
+|-----|------------------|---------|
+| 1 | 0 | 0 |
+| 2 | 1 (51 ms, nightlife, rendering) | 0 |
+| 3 | 1 (51 ms, hero, rendering) | 0 |
+
+The target (none over 50 ms) was **not met in every desktop run**: two frames 1 ms over, in different scenes, with no script in them, so there is no repeatable place to fix. The observer was checked with an injected 80 ms block, which it reported. Field INP in DevTools is still to be checked by hand.
+
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
 ## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
@@ -54,7 +85,7 @@ Runtime: scrolling through every scene with a 4× CPU throttle shows **no long a
 ## Techniques
 - LCP image preloaded and visible at first paint. The intro does not hide it (ARCHITECTURE rule 4).
 - Code-split scenes 03–08; GSAP plugins only in the main chunk (shared).
-- `content-visibility: auto` with `contain-intrinsic-size` on **non-pinned** off-screen scenes (07, 08) only, with an exact `contain-intrinsic-size` so the trigger positions of later scenes do not shift. Not on pinned or scroll-scrubbed scenes. Verify with the trigger-position E2E test.
+- `content-visibility` is **not** used (S5-4, 2026-12-02): on `.trailer` and `.finale` it lowered median mobile TBT by only 9 ms (91 → 82 ms, 7 alternated runs each), under the 20 ms needed to justify an exact intrinsic size. The journey and layout tests passed with it.
 - No permanent `will-change`; transforms/opacity only (ANIMATION_SPECIFICATION).
 - Fonts: `font-display: swap`, metric-matched fallback (`size-adjust`) to keep CLS 0; refresh ScrollTrigger after `document.fonts.ready`.
 - Reduced-effects mode: auto-suggested when `navigator.hardwareConcurrency ≤ 4` **and** `deviceMemory ≤ 4` (where supported). It is never forced: the user decides.

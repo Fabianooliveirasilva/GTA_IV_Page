@@ -13,6 +13,7 @@ Scene-by-scene timings (start/end/pin length) live in [SCROLL_EXPERIENCE_MAP](SC
   reduce:  (prefers-reduced-motion: reduce)
   ```
   Scenes read the active branch (`env.isDesktop`) and build different timelines (distance, pin or no pin). In reduced mode nothing is built, so there are no ScrollTriggers.
+- A scene on screen is built at once; every off-screen scene is built in a task of its own, in page order (ADR-0017).
 - A manual "Reduce effects" toggle in the nav forces the `reduce` branch (for low-power devices and user choice). It is persisted in `localStorage`, which is not a cookie and does no tracking.
 
 ## Hierarchy rule — one focal motion per scene

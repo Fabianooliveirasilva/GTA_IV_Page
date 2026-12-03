@@ -38,8 +38,26 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
+      - run: npm run budgets
 
   browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: quality
+    env:
+      MEDIA_SET: placeholder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      # Visual baselines are machine-specific for now, so they run locally only.
+      - run: npm run test:e2e
+
+  lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: quality
@@ -52,6 +70,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      # Visual baselines are machine-specific for now, so they run locally only.
-      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run lhci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          include-hidden-files: true

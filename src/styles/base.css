@@ -39,19 +39,13 @@
 }
 
 @layer components {
-  .scene-shell {
-    display: flex;
-    min-height: 100svh;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: var(--section-pad) var(--gutter);
-    /* Static layout: every scene carries its own sky. */
+  /* A scene with its own sky: static background and ink, or the page backdrop in full motion. */
+  .sky-scene {
     background: var(--scene-sky);
     color: var(--scene-ink);
   }
 
-  /* Full motion: one backdrop behind the page carries the changing sky. */
-  [data-motion='full'] .scene-shell {
+  [data-motion='full'] .sky-scene {
     background: transparent;
     color: var(--ink, var(--scene-ink));
   }

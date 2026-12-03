@@ -78,9 +78,23 @@ test.describe('with ?smooth=1', () => {
   test('keyboard scrolling still moves the page', async ({ page }) => {
     const y = () => page.evaluate(() => window.scrollY);
     await page.locator('main').focus();
+    // A key pressed while the previous scroll is still gliding is absorbed by it: wait for rest.
+    const atRest = async () => {
+      let last = -1;
+      await expect
+        .poll(async () => {
+          const now = await y();
+          const still = now === last;
+          last = now;
+          await page.waitForTimeout(200);
+          return still;
+        })
+        .toBe(true);
+      return y();
+    };
     await page.keyboard.press('PageDown');
     await expect.poll(y).toBeGreaterThan(300);
-    const afterPageDown = await y();
+    const afterPageDown = await atRest();
     await page.keyboard.press('Space');
     await expect.poll(y).toBeGreaterThan(afterPageDown + 300);
 

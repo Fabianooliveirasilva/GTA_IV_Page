@@ -17,6 +17,8 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // iOS Safari emulation, for the sticky pins only (AC11).
+    { name: 'ios', testMatch: 'e2e/pins.spec.ts', use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

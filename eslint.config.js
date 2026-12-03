@@ -5,7 +5,15 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', 'public', 'assets-source', 'src/config/media.generated.ts']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    '.lighthouseci',
+    '.superpowers',
+    'public',
+    'assets-source',
+    'src/config/media.generated.ts',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -35,5 +43,9 @@ export default defineConfig(
   {
     files: ['scripts/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
 );

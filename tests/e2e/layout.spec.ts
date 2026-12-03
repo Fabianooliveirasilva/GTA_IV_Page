@@ -82,7 +82,7 @@ for (const [width, height] of [
   [568, 320],
   [740, 360],
 ] as const) {
-  test(`shows every line of scenes 02–04 unclipped at ${width}x${height}`, async ({
+  test(`shows every line of scenes 02–08 unclipped at ${width}x${height}`, async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
@@ -98,31 +98,42 @@ for (const [width, height] of [
       '.character__bio',
       '#leonida-heading',
       '.leonida__names li',
+      '#nightlife-heading',
+      '#vehicles-heading',
+      '.vehicle__caption',
+      '#trailer-heading',
+      '.trailer__play',
+      '.trailer__note',
+      '#finale-heading',
+      '.finale__back',
     ];
     for (const selector of lines) {
       const count = await page.locator(selector).count();
       for (let index = 0; index < count; index++) {
         const line = page.locator(selector).nth(index);
         await line.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-        const report = await line.evaluate((element) => {
-          const box = element.getBoundingClientRect();
-          const bar = document.querySelector('.site-nav')!.getBoundingClientRect().bottom;
-          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-          return {
-            inside:
-              box.top >= bar - 0.5 &&
-              box.bottom <= window.innerHeight + 0.5 &&
-              box.left >= -0.5 &&
-              box.right <= window.innerWidth + 0.5,
-            onTop: Boolean(hit && (element.contains(hit) || hit.contains(element))),
-            opacity: getComputedStyle(element).opacity,
-          };
-        });
-        expect(report, `${selector} #${index}`).toEqual({
-          inside: true,
-          onTop: true,
-          opacity: '1',
-        });
+        const read = () =>
+          line.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const bar = document.querySelector('.site-nav')!.getBoundingClientRect().bottom;
+            const hit = document.elementFromPoint(
+              box.left + box.width / 2,
+              box.top + box.height / 2,
+            );
+            return {
+              inside:
+                box.top >= bar - 0.5 &&
+                box.bottom <= window.innerHeight + 0.5 &&
+                box.left >= -0.5 &&
+                box.right <= window.innerWidth + 0.5,
+              onTop: Boolean(hit && (element.contains(hit) || hit.contains(element))),
+              opacity: getComputedStyle(element).opacity,
+            };
+          });
+        // Polled: a scrubbed line catches up with the scroll position a frame or so later.
+        await expect
+          .poll(read, { message: `${selector} #${index}`, timeout: 3_000 })
+          .toEqual({ inside: true, onTop: true, opacity: '1' });
       }
     }
   });

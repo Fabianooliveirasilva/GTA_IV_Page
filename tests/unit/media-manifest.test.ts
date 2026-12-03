@@ -23,6 +23,14 @@ describe('generated media manifest', () => {
     }
   });
 
+  it('crops the nightlife layers for portrait screens', () => {
+    for (const key of ['night.l1', 'night.l2', 'night.l3'] as const) {
+      const mobile = MEDIA[key].mobile;
+      expect(mobile, key).toBeDefined();
+      expect(mobile!.h / mobile!.w, key).toBeCloseTo(2, 1);
+    }
+  });
+
   it('references only files that exist on disk', () => {
     for (const key of MEDIA_KEYS) {
       const entry = MEDIA[key];

@@ -45,7 +45,9 @@ class FakeIntersectionObserver {
 export function intersect(id: string): void {
   act(() => {
     observers.forEach((observer) => {
-      const target = [...observer.targets].find((element) => element.id === id);
+      const target = [...observer.targets].find(
+        (element) => element.id === id || element.querySelector(`:scope > #${id}`),
+      );
       if (!target) return;
       observer.callback(
         [{ target, isIntersecting: true } as unknown as IntersectionObserverEntry],
@@ -85,6 +87,17 @@ export function installEnvironment(): void {
   window.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   window.scrollTo = () => {};
   Element.prototype.scrollIntoView = () => {};
+  // jsdom has no modal dialogs: open and close them, and announce the close like a browser does.
+  if (!HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  }
 }
 
 export function resetEnvironment(): void {

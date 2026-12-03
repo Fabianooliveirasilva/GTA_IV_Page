@@ -1,0 +1,101 @@
+.trailer {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gutter);
+  padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) var(--section-pad);
+}
+
+.trailer h2 {
+  font-size: var(--text-h2);
+}
+
+.trailer__stage {
+  position: relative;
+  width: 100%;
+  max-width: 64rem;
+}
+
+.trailer__poster,
+.trailer__poster img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Magenta is for interactive things; the label is midnight (4.94:1). */
+.trailer__play,
+.trailer__close {
+  min-height: 44px;
+  background: var(--color-magenta);
+  color: var(--color-midnight);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 1.5rem;
+  text-transform: uppercase;
+}
+
+.trailer__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  min-width: 44px;
+  font-size: 1.5rem;
+  padding: 0.75rem 2rem;
+}
+
+/* The play button pulses on hover and focus only, and never in reduced motion. */
+[data-motion='full'] .trailer__play:hover,
+[data-motion='full'] .trailer__play:focus-visible {
+  animation: trailer-pulse 1s ease-in-out infinite;
+}
+
+@keyframes trailer-pulse {
+  50% {
+    scale: 1.06;
+  }
+}
+
+.trailer__note {
+  max-width: 64rem;
+  font-size: 1rem;
+}
+
+.trailer__dialog {
+  /* Tailwind's reset removes the browser's auto margins, which is what centres a modal. */
+  margin: auto;
+  width: min(92vw, calc((100svh - 8rem) * 16 / 9));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-asphalt);
+  color: var(--color-sand);
+}
+
+.trailer__dialog::backdrop {
+  background: rgb(11 20 51 / 0.85);
+}
+
+.trailer__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.trailer__close {
+  align-self: flex-end;
+}
+
+.trailer__panel iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

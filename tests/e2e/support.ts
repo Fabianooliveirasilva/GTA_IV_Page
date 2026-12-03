@@ -70,15 +70,21 @@ export async function worstContrast(page: Page, selector: string): Promise<numbe
   );
 }
 
-/** Scrolls so that the arrival's scrub is at `progress` (0–1) and waits until it has caught up. */
-export async function scrollArrivalTo(page: Page, progress: number) {
-  await page.evaluate((value) => {
-    const wrapper = document.querySelector<HTMLElement>('.arrival')!;
-    const top = wrapper.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + value * (wrapper.offsetHeight - window.innerHeight));
-  }, progress);
+/** Scrolls so that a pinned scene's scrub is at `progress` (0–1) and waits until it has caught up. */
+export async function scrollWrapperTo(page: Page, selector: string, progress: number) {
+  await page.evaluate(
+    ({ query, value }) => {
+      const wrapper = document.querySelector<HTMLElement>(query)!;
+      const top = wrapper.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top + value * (wrapper.offsetHeight - window.innerHeight));
+    },
+    { query: selector, value: progress },
+  );
   await settled(page);
 }
+
+export const scrollArrivalTo = (page: Page, progress: number) =>
+  scrollWrapperTo(page, '.arrival', progress);
 
 /** Waits until nothing in the arrival is moving any more (the scrub is smoothed). */
 export async function settled(
@@ -97,6 +103,13 @@ export async function settled(
     '.leonida__image',
     '.leonida__names li',
     '.leonida__night',
+    '.nightlife__layer',
+    '.nightlife__glow',
+    '#nightlife-heading',
+    '.vehicles__track',
+    '.vehicle__caption',
+    '.trailer__poster',
+    '.finale__frame',
   ],
 ) {
   const snapshot = () =>
@@ -177,6 +190,13 @@ export const ANIMATED = [
   '.leonida__image',
   '.leonida__names li',
   '.leonida__night',
+  '.nightlife__layer',
+  '.nightlife__glow',
+  '#nightlife-heading',
+  '.vehicles__track',
+  '.vehicle__caption',
+  '.trailer__poster',
+  '.finale__frame',
 ] as const;
 
 /** The animated properties of every animated element, rounded so float noise cannot differ. */
