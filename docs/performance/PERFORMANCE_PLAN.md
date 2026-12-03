@@ -22,6 +22,7 @@
 | 2026-11-30 | Sprint 2 (hero, motion system, GSAP + ScrollTrigger) | 123.45 KB | 4.13 KB | 78.65 KB (3 files) |
 | 2026-12-01 | Sprint 3 (scenes 02–04, pinned foundation) | 127.41 KB | 5.20 KB | 78.65 KB (3 files) |
 | 2026-12-02 | Sprint 4 (scenes 05–08, trailer dialog) | 128.77 KB | 5.85 KB | 78.65 KB (3 files) |
+| 2026-12-02 | Sprint 5, measured by `npm run budgets` (Node zlib; about 1% under the figures above, which are Vite's) | 127.92 KB | 6.06 KB | 78.66 KB (2 preloaded) |
 
 Lenis is a separate on-demand chunk (6.05 KB JS + 0.22 KB CSS gzip), requested only with the flag or `?smooth=1` on a fine-pointer desktop in full motion.
 
@@ -74,6 +75,15 @@ Scroll profile, Sprint 5 (`scripts/profile-scroll.mjs`, 2026-12-02): long animat
 | 3 | 1 (51 ms, hero, rendering) | 0 |
 
 The target (none over 50 ms) was **not met in every desktop run**: two frames 1 ms over, in different scenes, with no script in them, so there is no repeatable place to fix. The observer was checked with an injected 80 ms block, which it reported. Field INP in DevTools is still to be checked by hand.
+
+Lighthouse CI (`npm run lhci`, Lighthouse 13.6.0), end of Sprint 5, local, placeholder set, median of 3 ([mobile](reports/2026-12-02-sprint-5-final-mobile.json), [desktop](reports/2026-12-02-sprint-5-final-desktop.json)):
+
+| Preset | Perf | LCP | CLS | TBT | benchmarkIndex |
+|--------|------|-----|-----|-----|----------------|
+| Mobile (simulated) | 99 | 1.60 s | 0.000 | 78 ms (76–130) | 1982–2019 |
+| Desktop | 100 | 0.21 s | 0.000 | 1 ms | 1961–2030 |
+
+Every assertion passed, so the thin mobile margin recorded above (194 ms) was not seen in this run. The font preloads and the machine's state both changed in between; the share of each was not measured. Not yet run on a CI runner.
 
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
