@@ -276,3 +276,10 @@ S6-1, S6-3, S6-4 and S6-5 are done. S6-2 is half done: the two baseline sets, th
 - **Not verified:** real iPhone or macOS Safari (the two WebKit defects were found and fixed on Playwright's Linux WebKit); that Cloudflare sends no `Vary: Origin` (check in the Sprint 7 smoke test); the real YouTube player under the CSP.
 - **For the owner:** push and open the PR; review and commit the CI baselines; protect `main` (require the checks); play the real trailer once with the console open; run the Orca checklist; optionally `/security-review`.
 
+
+### CI baselines (2026-12-03, run 47252321531 on `bb23064`)
+First CI run of the branch: `quality`, `lighthouse` and the five `browser` jobs passed; `visual` failed for lack of baselines, as expected. The 17 images of its artifact were compared one by one with the local set and committed; all use placeholder media.
+
+- **Stale local baseline found:** `nightlife-390` still showed the layout from before the 1:2 night crops (S5-3). Playwright's per-pixel colour threshold hid the change on these pale tones, so the Sprint 5 note "the `nightlife-390` baseline did not change" was wrong. The local image is updated to the current render, which matches CI.
+- **Open (owner decides):** a stricter `threshold` for `toHaveScreenshot` would have caught it; it may also make baselines more brittle.
+- AC14: confirmed only when the run with these images is green.
