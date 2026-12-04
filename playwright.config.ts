@@ -10,6 +10,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
+  // Two sets of baselines: CI and the local machine render text differently.
+  snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-${process.env['CI'] ? 'ci' : 'local'}-{projectName}{ext}`,
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   projects: [
     {

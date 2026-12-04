@@ -34,6 +34,14 @@ export function watchProblems(page: Page, origin: string) {
 export const introDone = (page: Page) =>
   expect(page.locator('.hero')).toHaveAttribute('data-intro', 'done', { timeout: 5_000 });
 
+/** Screenshots are stored in git, so official artwork must never be on the page that is shot. */
+export const usesPlaceholderMedia = (page: Page) =>
+  expect
+    .poll(() =>
+      page.locator('section.hero img').evaluate((img: HTMLImageElement) => img.currentSrc),
+    )
+    .toContain('/media/placeholder/');
+
 /** Puts a scene at the top of the viewport, under the navigation bar. */
 export const scrollToScene = (page: Page, id: string) =>
   page.evaluate((sceneId) => document.getElementById(sceneId)!.scrollIntoView(), id);
