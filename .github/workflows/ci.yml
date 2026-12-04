@@ -25,13 +25,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: No official media or source assets in git
-        run: |
-          if git ls-files | grep -E '^(assets-source/|public/media/)'; then
-            echo "::error::Media sources and generated media must never be committed."
-            exit 1
-          fi
       - run: npm ci
+      - run: npm run check:repo
       - run: npm audit --audit-level=high
       - run: npm run format:check
       - run: npm run lint

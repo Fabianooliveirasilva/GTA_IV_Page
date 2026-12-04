@@ -47,6 +47,8 @@ Packages are installed in the sprint that first uses them.
 - Sprint 1 results: `npm audit` 0 vulnerabilities; no package declares install scripts.
 - `eslint-plugin-react` was dropped (no ESLint 10 support); `dangerouslySetInnerHTML` is banned with the built-in `no-restricted-syntax` rule.
 
+- **Checked (Sprint 6, 2026-12-03):** `npm audit --audit-level=high` reports 0 vulnerabilities. Production tree (`npm ls --omit=dev --all`): both fonts OFL-1.1; gsap and @gsap/react Standard "No Charge"; lenis, react, react-dom, scheduler MIT; no GPL or AGPL. No installed package declares a postinstall script. Lenis lists `vue` and `@nuxt/kit` as optional peers, not installed.
+
 ## Checks at install (Sprint 1) and in CI
 - `npm audit --audit-level=high` must report 0 high/critical findings. Moderate findings are recorded with a rationale.
 - Check peer compatibility (`npm ls` has no `invalid`/`ERESOLVE`).
