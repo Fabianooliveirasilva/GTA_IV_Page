@@ -10,7 +10,7 @@
 7. "Back to the start"
 8. The three footer links (each announced as opening in a new tab)
 
-At every stop the test requires the control to be on screen, not covered, fully opaque and outlined, in full and reduced motion, on desktop and Pixel 7. The compact menu opens with Enter and closes with Escape, returning focus to its button. The trailer dialog's keyboard behaviour is in `tests/e2e/trailer.spec.ts`. axe (WCAG 2.2 AA tags) reports no serious or critical violation at any scene in either mode (`accessibility.spec.ts`).
+At every stop the test requires the control to be on screen, not covered, fully opaque and outlined, in full and reduced motion, on desktop and Pixel 7. The compact menu opens with Enter and closes with Escape, returning focus to its button. The trailer dialog's keyboard behaviour is in `tests/e2e/trailer.spec.ts`. axe (WCAG 2.2 AA tags) reports no serious or critical violation at any scene in either mode (`accessibility.spec.ts`), except that Firefox is audited in reduced mode only: it crashes while axe walks the pinned scenes (DECISION_LOG, Sprint 6).
 
 Not covered by a machine: what a screen reader actually says, 200% zoom, and the focus order inside the YouTube player.
 

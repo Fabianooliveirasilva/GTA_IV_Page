@@ -12,7 +12,7 @@ A static site. No backend, no forms, no auth, no secrets, no cookies. Remaining 
 | Reverse tabnabbing | `ExternalLink` enforces `rel="noopener noreferrer"`. |
 | Privacy | No analytics or cookies. YouTube via `youtube-nocookie.com` only after click, and a note under the player says that playing loads YouTube. |
 | Secrets | None exist. `.env*` is gitignored anyway; `MEDIA_SET` is not secret. |
-| Leaking copyrighted source files via repo | `assets-source/` and `public/media/official/` are gitignored, and a CI check fails if any file under `official/` is tracked. |
+| Leaking copyrighted source files via repo | `assets-source/` and `public/media/official/` are gitignored, and `npm run check:repo` (CI and `npm run check`) fails on tracked media sources, video or audio, stray raster images and reports made with official artwork. |
 
 ## Content Security Policy (served as an HTTP header by the host)
 ```
@@ -37,3 +37,16 @@ The local `vite preview` serves the same `_headers` file with one difference (S6
 ## Other headers
 `Strict-Transport-Security: max-age=63072000; includeSubDomains` · `X-Content-Type-Options: nosniff` · `Referrer-Policy: strict-origin-when-cross-origin` · `Permissions-Policy: camera=(), microphone=(), geolocation=()` (S6-3: `interest-cohort=()` was dropped, Chromium warns that the feature does not exist) · `Cross-Origin-Opener-Policy: same-origin`.
 Cache: `/assets/*` and `/media/*` → `public, max-age=31536000, immutable`. `index.html` → `no-cache`.
+
+## Review of the built site (Sprint 6, 2026-12-03)
+| Risk | Result | How it was checked |
+|------|--------|--------------------|
+| npm packages | OK | `npm audit --audit-level=high`: 0. No installed package declares a postinstall script. Exact pins and lockfile; Dependabot weekly for npm and Actions. |
+| XSS | OK | Search of `src`: no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function` or `document.write`. The built `index.html` has no inline script, `<style>`, `style=` or `on*=` attribute. The ESLint rule covers only the JSX attribute. |
+| Third-party scripts | OK | No request leaves the origin before the trailer click (e2e on five browser projects). |
+| Clickjacking | OK in preview | Header e2e. Production headers are a Sprint 7 smoke check. |
+| Tabnabbing | OK | The only `target="_blank"` is in `ExternalLink`, with `rel="noopener noreferrer"`. |
+| Privacy | OK | No cookies or analytics. `localStorage` holds one value: the visitor's "reduce effects" choice. The real YouTube player was not exercised (tests stub it). |
+| Secrets | OK | No `.env` file tracked. CI uses no secret; `permissions: contents: read`; Actions pinned by commit SHA. |
+| Copyrighted files in git | OK | `check:repo`: 0 violations. |
+
