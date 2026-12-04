@@ -42,8 +42,17 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: desktop, engine: chromium }
+          - { project: mobile, engine: chromium }
+          - { project: firefox, engine: firefox }
+          - { project: webkit, engine: webkit }
+          - { project: ios, engine: webkit }
     env:
       MEDIA_SET: placeholder
     steps:
@@ -53,9 +62,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       # Visual baselines are machine-specific for now, so they run locally only.
-      - run: npm run test:e2e
+      - run: npx playwright test --grep-invert @visual --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report
 
   lighthouse:
     runs-on: ubuntu-latest

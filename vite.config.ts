@@ -15,6 +15,9 @@ export default defineConfig({
     pruneForeignMedia(),
     previewHeaders(),
   ],
+  // The host serves one origin with no CORS negotiation. Preview's default adds `Vary: Origin`, which
+  // makes WebKit drop the font preloads and download each font twice.
+  preview: { cors: false },
   test: {
     environment: 'jsdom',
     include: ['tests/{unit,integration}/**/*.test.{ts,tsx}'],

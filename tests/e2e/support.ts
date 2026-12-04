@@ -1,11 +1,22 @@
 import { expect, type Page } from '@playwright/test';
 
+/**
+ * Firefox's own advice, not defects of the page. Each pattern is exact on purpose: on a desktop
+ * viewport only the mobile preload may be ignored, and only YouTube's two iframe features.
+ */
+const BROWSER_NOTICES = [
+  /Preload of \/media\/\S+\/hero\.art\.mobile-.* was ignored due to .*non-matching “media” attribute/,
+  /This site appears to use a scroll-linked positioning effect/,
+  /Permissions Policy: Skipping unsupported feature name “(autoplay|encrypted-media)”/,
+];
+
 /** Collects everything that must stay empty: console errors, failed and third-party requests. */
 export function watchProblems(page: Page, origin: string) {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
-    if (['error', 'warning'].includes(message.type())) {
+    const notice = BROWSER_NOTICES.some((pattern) => pattern.test(message.text()));
+    if (['error', 'warning'].includes(message.type()) && !notice) {
       problems.push(`console ${message.type()}: ${message.text()}`);
     }
   });

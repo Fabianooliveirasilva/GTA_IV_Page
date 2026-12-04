@@ -19,7 +19,11 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   test.describe(`motion: ${motion}`, () => {
     test.use({ contextOptions: { reducedMotion: motion } });
 
-    test('has no serious accessibility violation at any scene', async ({ page }) => {
+    test('has no serious accessibility violation at any scene', async ({ page, browserName }) => {
+      test.skip(
+        browserName === 'firefox' && motion === 'no-preference',
+        'Firefox segfaults (libxul) while axe walks the pinned scenes',
+      );
       await page.goto('/');
       if (motion === 'no-preference') await introDone(page);
       for (const scene of SCENES) {
