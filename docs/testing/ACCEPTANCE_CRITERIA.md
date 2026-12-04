@@ -11,7 +11,7 @@ Every item needs **evidence**: test output, a screenshot, or a report file path.
 | AC5 | Trailer: no YouTube request before activation; play by click/Enter/Space; close returns focus | integration + E2E network | F5, N7 |
 | AC6 | Finale: back-to-top, official links (new tab, safe rel), disclaimer visible | E2E | F6 |
 | AC7 | Reduced motion (OS setting and the in-page toggle): 0 ScrollTriggers, static compositions, all content reachable | integration + E2E emulation | N3 |
-| AC8 | Lighthouse mobile/desktop meets the PERFORMANCE_PLAN targets (median of 3) | lhci JSON | N1 |
+| AC8 | Lighthouse mobile/desktop meets the PERFORMANCE_PLAN targets (median of 5) | lhci JSON | N1 |
 | AC9 | All budgets met | lhci + bundle check | N2 |
 | AC10 | axe: 0 serious/critical at every scene in both motion modes; keyboard pass documented | a11y suite + checklist | N3 |
 | AC11 | No horizontal overflow at 360–2560 px, portrait + landscape; pins work on iOS Safari emulation and a real device if available | E2E + manual | N4 |
