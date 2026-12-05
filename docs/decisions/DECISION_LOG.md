@@ -288,3 +288,12 @@ First CI run of the branch: `quality`, `lighthouse` and the five `browser` jobs 
 All 8 jobs green: `quality`, `lighthouse`, `visual` and the five `browser` jobs.
 
 - **Failure on the way (run 47256270650 on `e9b117e`):** only `browser (webkit)` failed. The full-motion axe walk hit the 30 s default timeout; its trace shows 15.7 s spent just creating the page (the job's first test, cold browser). The same code had passed in 22.1 s in the run before. Fix: that test has a 90 s budget; no assertion changed.
+
+### Second WebKit flake (2026-12-05, run 47467815083)
+Only `browser (webkit)` failed: "End key then nav jumps settle exactly". `main` now requires the 8 checks (ruleset `proteger-main`), so PR #7 is blocked until a green run.
+
+- **Cause:** `settled()` compared two samples 150 ms apart. On a slow runner no frame may be drawn in that time, so both match in the middle of a scrub. Reproduced with `requestAnimationFrame` delayed 400 ms.
+- **Fix:** each sample also waits two animation frames. No assertion changed.
+- **Cost:** on this machine the 2560x1440 overflow test on WebKit went from 15–20 s to about 30 s and timed out at the default limit; the overflow tests are now `test.slow()`.
+- **Evidence (local, 2026-12-05):** `npm run check` passed; e2e, one project at a time: webkit 93 passed / 5 skipped, desktop 95 / 3, mobile 53 / 45, firefox 91 / 7, ios 52 / 46; visual 16 passed / 14 skipped.
+- **Not verified:** CI with this fix.

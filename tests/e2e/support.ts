@@ -160,6 +160,11 @@ export async function settled(
         const still = current === previous;
         previous = current;
         await page.waitForTimeout(150);
+        // Time alone proves nothing: on a slow runner no frame may be drawn in 150 ms, and two
+        // samples then match in the middle of a scrub. Let the animation ticker run in between.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
         return still;
       },
       { timeout: 8_000 },
