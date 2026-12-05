@@ -25,7 +25,7 @@ interface Upload {
 
 /**
  * Only the placeholder set may go to an open address. Anything else is third-party artwork: the
- * address must turn away a visitor without a session, and a check that fails stops the upload.
+ * address must turn away a visitor without a password or session, and a check that fails stops the upload.
  */
 export async function assertSafeToUpload({ sets, url, request = fetch }: Upload): Promise<void> {
   if (sets.length === 0) throw new Error('No media in dist/. Build before deploying.');
@@ -34,7 +34,7 @@ export async function assertSafeToUpload({ sets, url, request = fetch }: Upload)
   const response = await request(url, { redirect: 'manual' });
   if (!isGated(response.status, response.headers.get('location'))) {
     throw new Error(
-      `${url} answered ${response.status}: it is not behind Cloudflare Access. Nothing was uploaded.`,
+      `${url} answered ${response.status}: it does not turn away a visitor without a password.`,
     );
   }
 }

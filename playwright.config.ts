@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4317;
 /** Set to run against a deployed site instead of a local build. */
 const SMOKE_URL = process.env['SMOKE_URL'];
+/** The private site's password (ADR-0019), from the owner's shell only. */
+const SMOKE_PASSWORD = process.env['SMOKE_PASSWORD'];
 
 export default defineConfig({
   testDir: './tests',
@@ -15,7 +17,11 @@ export default defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.1 } },
   // Two sets of baselines: CI and the local machine render text differently.
   snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-${process.env['CI'] ? 'ci' : 'local'}-{projectName}{ext}`,
-  use: { baseURL: SMOKE_URL ?? `http://localhost:${PORT}`, trace: 'retain-on-failure' },
+  use: {
+    baseURL: SMOKE_URL ?? `http://localhost:${PORT}`,
+    trace: 'retain-on-failure',
+    ...(SMOKE_PASSWORD ? { httpCredentials: { username: 'smoke', password: SMOKE_PASSWORD } } : {}),
+  },
   projects: [
     {
       name: 'desktop',

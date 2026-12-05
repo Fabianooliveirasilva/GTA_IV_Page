@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { assertSafeToUpload, isGated, withNoIndex } from '../../scripts/deploy/lib.ts';
 import { headersFor, parseHeaders } from '../../scripts/headers/lib.ts';
@@ -72,13 +73,13 @@ describe('assertSafeToUpload', () => {
   it('stops artwork going to an open address', async () => {
     await expect(
       assertSafeToUpload({ sets: ['official'], url, request: answer(200) }),
-    ).rejects.toThrow('not behind Cloudflare Access');
+    ).rejects.toThrow('does not turn away');
   });
 
   it('treats any set other than the placeholders as artwork', async () => {
     await expect(
       assertSafeToUpload({ sets: ['original'], url, request: answer(200) }),
-    ).rejects.toThrow('not behind Cloudflare Access');
+    ).rejects.toThrow('does not turn away');
   });
 
   it('stops when the address cannot be checked', async () => {
@@ -86,5 +87,26 @@ describe('assertSafeToUpload', () => {
     await expect(assertSafeToUpload({ sets: ['official'], url, request })).rejects.toThrow(
       'offline',
     );
+  });
+});
+
+describe('wrangler.jsonc', () => {
+  const text = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
+  const config = JSON.parse(
+    text.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1'),
+  ) as Record<string, unknown>;
+
+  it('puts the password gate in front of every file, on one address', () => {
+    expect(config['main']).toBe('worker/index.ts');
+    expect(config['assets']).toEqual({
+      directory: './dist',
+      binding: 'ASSETS',
+      run_worker_first: true,
+    });
+    expect(config['preview_urls']).toBe(false);
+  });
+
+  it('holds no password', () => {
+    expect(config).not.toHaveProperty('vars');
   });
 });
