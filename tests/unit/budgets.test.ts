@@ -85,4 +85,18 @@ describe('measureDist', () => {
       largestImage: { file: 'media/set/other-640.4.jpg', bytes: 90 },
     });
   });
+
+  it('measures the desktop hero at 2560w when a wider file exists', async () => {
+    dist = await mkdtemp(join(tmpdir(), 'budgets-'));
+    await mkdir(join(dist, 'media/official'), { recursive: true });
+    await writeFile(join(dist, 'index.html'), '');
+    await writeFile(join(dist, 'media/official/hero.art-2560.a.avif'), 'h'.repeat(40));
+    await writeFile(join(dist, 'media/official/hero.art-3200.b.avif'), 'h'.repeat(90));
+    await writeFile(join(dist, 'media/official/hero.art.mobile-960.c.avif'), 'h'.repeat(20));
+
+    const measured = await measureDist(dist);
+    expect(measured.heroDesktop).toBe(40);
+    // The wider file is still held to the limit for any single image.
+    expect(measured.largestImage.bytes).toBe(90);
+  });
 });

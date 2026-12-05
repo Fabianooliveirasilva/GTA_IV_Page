@@ -15,6 +15,11 @@ describe('repoViolations', () => {
     'src/assets/jason.png',
     'docs/screens/hero.JPG',
     'public/poster.webp',
+    'src/clip.mov',
+    'src/theme.ogg',
+    'public/icon.ico',
+    'docs/shot.bmp',
+    'docs/scan.tiff',
   ])('flags %s', (path) => {
     expect(flagged(path)).toBe(1);
   });

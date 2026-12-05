@@ -9,7 +9,8 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env['CI']),
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
+  // The default colour threshold (0.2) hid a changed crop on pale artwork (S7-3).
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, threshold: 0.1 } },
   // Two sets of baselines: CI and the local machine render text differently.
   snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-${process.env['CI'] ? 'ci' : 'local'}-{projectName}{ext}`,
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
