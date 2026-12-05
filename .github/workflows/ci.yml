@@ -25,13 +25,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: No official media or source assets in git
-        run: |
-          if git ls-files | grep -E '^(assets-source/|public/media/)'; then
-            echo "::error::Media sources and generated media must never be committed."
-            exit 1
-          fi
       - run: npm ci
+      - run: npm run check:repo
       - run: npm audit --audit-level=high
       - run: npm run format:check
       - run: npm run lint
@@ -42,7 +37,37 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: desktop, engine: chromium }
+          - { project: mobile, engine: chromium }
+          - { project: firefox, engine: firefox }
+          - { project: webkit, engine: webkit }
+          - { project: ios, engine: webkit }
+    env:
+      MEDIA_SET: placeholder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npx playwright test --grep-invert @visual --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report
+
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: quality
     env:
       MEDIA_SET: placeholder
@@ -53,13 +78,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
-      # Visual baselines are machine-specific for now, so they run locally only.
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:visual
+      # A missing baseline is written next to the specs: download, look at it, then commit it.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: visual-images
+          path: |
+            tests/visual
+            test-results
 
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: quality
     env:
       MEDIA_SET: placeholder

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { MEDIA } from '../config/media.generated.ts';
 import type { MediaKey } from '../config/media.types.ts';
 
@@ -23,6 +24,17 @@ export function ResponsiveImage({
   const entry = MEDIA[media];
   const { mobile } = entry;
 
+  // The image gets its own sources only once it is inside <picture>. Set while it is still detached,
+  // Safari starts on them at once and downloads the JPEG fallback beside the AVIF.
+  const attach = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (!image) return;
+      image.srcset = entry.sources.jpg;
+      image.src = entry.src;
+    },
+    [entry],
+  );
+
   return (
     <picture className={className}>
       {mobile &&
@@ -40,13 +52,12 @@ export function ResponsiveImage({
       <source type="image/avif" srcSet={entry.sources.avif} sizes={sizes} />
       <source type="image/webp" srcSet={entry.sources.webp} sizes={sizes} />
       <img
+        ref={attach}
         // Priority hints must be set before the source, or the browser has already queued it.
         fetchPriority={priority ? 'high' : 'auto'}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         sizes={sizes}
-        srcSet={entry.sources.jpg}
-        src={entry.src}
         width={entry.w}
         height={entry.h}
         alt={decorative ? '' : entry.alt}

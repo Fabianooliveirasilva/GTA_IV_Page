@@ -87,7 +87,7 @@ Every assertion passed, so the thin mobile margin recorded above (194 ms) was no
 
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
-## Targets (Lighthouse 13, reproducible: `lhci autorun`, 3 runs median, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
+## Targets (Lighthouse 13, reproducible: `lhci autorun`, median of 5 runs, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
 Performance ≥ 90 mobile / ≥ 95 desktop · Accessibility ≥ 95 · Best Practices ≥ 95 · SEO ≥ 90.
 Core Web Vitals (lab): LCP ≤ 2.5 s mobile, CLS ≤ 0.05, TBT ≤ 200 ms. Field INP target ≤ 200 ms (checked manually in DevTools on a 4× CPU throttle).
 Runtime: scrolling through every scene with a 4× CPU throttle shows **no long animation frames > 50 ms** in the Performance panel except at chunk mount.

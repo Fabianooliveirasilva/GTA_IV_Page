@@ -57,7 +57,9 @@ export function measureStroke(svg: SVGSVGElement, frame: { width: number; height
   // The zoom multiplies any measuring error by its own scale (about 25), and the browser's glyph
   // placement differs from the canvas by a few pixels. Aiming at a narrower stroke than the
   // measured one keeps the whole screen inside the real letter.
-  const narrow = inkWidth * 0.75;
+  // WebKit on Linux reports the advance box as the ink, about half as wide again as the real stroke,
+  // so the aim is also held to a share of the advance. Honest ink bounds stay under that cap.
+  const narrow = Math.min(inkWidth * 0.75, stroke.width * 0.57);
   const short = height * 0.9;
   return {
     left: inkRight - inkWidth / 2 - narrow / 2,

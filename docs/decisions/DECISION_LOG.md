@@ -249,3 +249,51 @@ Whole-range review of Sprints 4 and 5 (`bc25058..3bcf192`; Sprint 4 had no gate 
 - **Process:** PR #5 was merged before this gate. PR #4 (Sprint 4) is fully contained in `main` and can be closed without merging.
 - **Verdict:** passed. **Sprint 5 closed** once the `main` run finishes green.
 
+## Sprint 6 (started 2026-12-02, branch `sprint-6-qa`)
+
+### Sprint 6 plan (owner approved 2026-12-02)
+[Plan](../delivery/plans/2026-12-02-sprint-6-qa-security.md), with **S6-1** (five browser projects on every PR, in parallel), **S6-2** (CI visual baselines as a second set), **S6-3** (narrow `Permissions-Policy` or the preview-only `upgrade-insecure-requests` only on an observed failure, recorded), **S6-4** (Lighthouse median of 5) and **S6-5** (fix the four Sprint 3 minors).
+
+### Sprint 6 implemented (2026-12-03), not yet pushed
+S6-1, S6-3, S6-4 and S6-5 are done. S6-2 is half done: the two baseline sets, the placeholder guard and the CI `visual` job exist, but the `-ci-` images can only come from the first CI run.
+
+| AC | Result | Evidence and limits |
+|----|--------|---------------------|
+| AC10 axe and keyboard | Met, with a gap | 0 serious or critical on Chromium desktop and Pixel 7, WebKit and iPhone 14; keyboard pass tested and documented. **Firefox is audited in reduced mode only** (see rulings). Orca not run. |
+| AC12 console, requests, CSP | Met locally | 0 problems and 0 violations on all five projects, ignoring three named Firefox notices. |
+| AC14 all green in CI | **Not verified** | Nothing pushed yet. The first `visual` job is expected to fail for lack of baselines. |
+| AC15 legal | Met | `check:repo` 0 violations; disclaimer present; attribution register filled for what ships today. |
+
+- **Defects found by the browser matrix (each seen failing first, then fixed):**
+  1. Safari downloaded the hero JPEG beside the AVIF: React set the image's source while it was outside `<picture>`.
+  2. The arrival zoom could leave a strip of the window field in WebKit, whose canvas reports the advance width as the glyph's ink.
+  3. Local preview only: its `Vary: Origin` made WebKit drop the font preloads and download each font twice (`preview.cors: false`).
+- **S6-3 applied on observed failures:** `interest-cohort=()` dropped; `upgrade-insecure-requests` left out of the local preview only.
+- **Rulings during execution:** `fullscreen` removed from the iframe's `allow` (`allowFullScreen` kept); the contrast helper uses a constructed stylesheet; the faded hero loses pointer events, not visibility; desktop-size tests run on every desktop browser; **Firefox skips the full-motion axe audit and the trailer-dialog audit** (its content process segfaults in `libxul` while axe walks the pinned characters scene; narrowed to that wrapper, root cause inside Firefox not found; not verified whether anything besides axe can trigger it); three Firefox console notices are ignored by exact pattern.
+- **Evidence (local, 2026-12-03):** `npm run check` (179 tests, 0 repository violations); e2e, one project at a time: desktop 95 passed / 3 skipped, mobile 53 / 45, ios 52 / 46, webkit 93 / 5, firefox 91 / 7; `npm run test:visual` 16 passed, no baseline image changed; `npm run budgets` all ok (initial JS 127.94 KB); `npm run lhci` exit 0, medians of 5: mobile perf 100, LCP 761 ms, CLS 0.000, TBT 56 ms; desktop perf 100, TBT 0 ms; `npm audit --audit-level=high` 0.
+- **Review:** self-review of the branch by the implementing agent (single-agent rule). No Critical or Important finding. No Opus gate in this sprint (the next is Sprint 7).
+- **Minor (deferred):** `check:repo` does not match `.mov`, `.ogg`, `.ico`, `.bmp` or `.tiff`.
+- **Not verified:** real iPhone or macOS Safari (the two WebKit defects were found and fixed on Playwright's Linux WebKit); that Cloudflare sends no `Vary: Origin` (check in the Sprint 7 smoke test); the real YouTube player under the CSP.
+- **For the owner:** push and open the PR; review and commit the CI baselines; protect `main` (require the checks); play the real trailer once with the console open; run the Orca checklist; optionally `/security-review`.
+
+
+### CI baselines (2026-12-03, run 47252321531 on `bb23064`)
+First CI run of the branch: `quality`, `lighthouse` and the five `browser` jobs passed; `visual` failed for lack of baselines, as expected. The 17 images of its artifact were compared one by one with the local set and committed; all use placeholder media.
+
+- **Stale local baseline found:** `nightlife-390` still showed the layout from before the 1:2 night crops (S5-3). Playwright's per-pixel colour threshold hid the change on these pale tones, so the Sprint 5 note "the `nightlife-390` baseline did not change" was wrong. The local image is updated to the current render, which matches CI.
+- **Open (owner decides):** a stricter `threshold` for `toHaveScreenshot` would have caught it; it may also make baselines more brittle.
+- AC14: confirmed only when the run with these images is green.
+
+### AC14 met (2026-12-04, run 47465798505 on `55a331d`)
+All 8 jobs green: `quality`, `lighthouse`, `visual` and the five `browser` jobs.
+
+- **Failure on the way (run 47256270650 on `e9b117e`):** only `browser (webkit)` failed. The full-motion axe walk hit the 30 s default timeout; its trace shows 15.7 s spent just creating the page (the job's first test, cold browser). The same code had passed in 22.1 s in the run before. Fix: that test has a 90 s budget; no assertion changed.
+
+### Second WebKit flake (2026-12-05, run 47467815083)
+Only `browser (webkit)` failed: "End key then nav jumps settle exactly". `main` now requires the 8 checks (ruleset `proteger-main`), so PR #7 is blocked until a green run.
+
+- **Cause:** `settled()` compared two samples 150 ms apart. On a slow runner no frame may be drawn in that time, so both match in the middle of a scrub. Reproduced with `requestAnimationFrame` delayed 400 ms.
+- **Fix:** each sample also waits two animation frames. No assertion changed.
+- **Cost:** on this machine the 2560x1440 overflow test on WebKit went from 15–20 s to about 30 s and timed out at the default limit; the overflow tests are now `test.slow()`.
+- **Evidence (local, 2026-12-05):** `npm run check` passed; e2e, one project at a time: webkit 93 passed / 5 skipped, desktop 95 / 3, mobile 53 / 45, firefox 91 / 7, ios 52 / 46; visual 16 passed / 14 skipped.
+- **Not verified:** CI with this fix.

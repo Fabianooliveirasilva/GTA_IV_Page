@@ -21,7 +21,8 @@ async function roundTrip(page: Page) {
   await settled(page);
 }
 
-test('heap grows less than 10% over three round trips', async ({ page }) => {
+test('heap grows less than 10% over three round trips', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'heap usage is read through the Chromium protocol');
   test.setTimeout(180_000);
   await page.goto('/');
   await introDone(page);

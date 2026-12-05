@@ -6,7 +6,7 @@ const median = (limit) => ['error', { ...limit, aggregationMethod: 'median' }];
 module.exports = ({ preset, performance, transfer }) => ({
   ci: {
     collect: {
-      numberOfRuns: 3,
+      numberOfRuns: 5,
       startServerCommand: 'npm run preview -- --port 4318 --strictPort',
       startServerReadyPattern: 'Local',
       url: ['http://localhost:4318/'],

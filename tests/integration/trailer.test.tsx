@@ -47,10 +47,8 @@ describe('trailer', () => {
     expect(dialog).toContainElement(frames[0]!);
     expect(frames[0]).toHaveAttribute('src', embedUrl(TRAILER.id));
     expect(frames[0]).toHaveAttribute('title', TRAILER.title);
-    expect(frames[0]).toHaveAttribute(
-      'allow',
-      'autoplay; encrypted-media; picture-in-picture; fullscreen',
-    );
+    // Fullscreen comes from `allowfullscreen` alone: naming it in both draws a browser warning.
+    expect(frames[0]).toHaveAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
     expect(frames[0]).toHaveAttribute('allowfullscreen');
   });
 

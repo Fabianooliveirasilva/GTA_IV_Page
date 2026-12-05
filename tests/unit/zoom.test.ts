@@ -67,6 +67,7 @@ describe('measureStroke', () => {
         fontBoundingBoxDescent: 115,
       },
       I: {
+        width: 126,
         actualBoundingBoxLeft: -16,
         actualBoundingBoxRight: 110,
         actualBoundingBoxAscent: 439,
@@ -81,6 +82,27 @@ describe('measureStroke', () => {
     expect(stroke.width).toBeCloseTo(94 * 0.75, 5);
     expect(stroke.top + stroke.height / 2).toBeCloseTo(586 - 439 / 2, 5);
     expect(stroke.height).toBeCloseTo(439 * 0.9, 5);
+  });
+
+  it('stays inside the letter when the canvas reports the advance box as ink', () => {
+    // WebKit on Linux, Big Shoulders Display 900 at 420 px: both bounds are the advance box,
+    // while the painted "I" is about 63 px wide.
+    stubCanvas({
+      VI: {
+        width: 304,
+        actualBoundingBoxRight: 304,
+        fontBoundingBoxAscent: 413,
+        fontBoundingBoxDescent: 90,
+      },
+      I: {
+        width: 96.6,
+        actualBoundingBoxLeft: 0,
+        actualBoundingBoxRight: 96.6,
+        actualBoundingBoxAscent: 342,
+        actualBoundingBoxDescent: 0,
+      },
+    });
+    expect(measureStroke(windowWithLetters(), frame).width).toBeLessThan(63);
   });
 
   it('falls back to a centred stroke where there is no canvas', () => {

@@ -82,7 +82,7 @@ test.describe('arrival scrub', () => {
   });
 
   test('survives a resize mid-pin', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'resizes the desktop window');
+    test.skip(info.project.use.isMobile === true, 'resizes the desktop window');
     await scrollArrivalTo(page, 0.5);
     await page.setViewportSize({ width: 1200, height: 700 });
     await scrollArrivalTo(page, 0.5);
@@ -134,7 +134,7 @@ test.describe('protagonists', () => {
     [1440, 900],
   ] as const) {
     test(`fits ${width}x${height} with no text over a portrait`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+      test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
       await page.setViewportSize({ width, height });
       await scrollToScene(page, 'protagonists');
       await settled(page, ['.character__portrait', '.character__bio', '.character__name']);
@@ -178,7 +178,7 @@ test.describe('leonida', () => {
     [1440, 900],
   ] as const) {
     test(`postcard fits ${width}x${height} with readable names`, async ({ page }, info) => {
-      test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+      test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
       await page.setViewportSize({ width, height });
       await page.goto('/');
       await introDone(page);
@@ -286,7 +286,7 @@ test.describe('vehicles', () => {
     });
 
   test.beforeEach(async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'the horizontal track is a desktop layout');
+    test.skip(info.project.use.isMobile === true, 'the horizontal track is a desktop layout');
     await page.goto('/');
     await introDone(page);
   });

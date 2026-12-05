@@ -5,6 +5,7 @@ import {
   scrollToScene,
   scrollWrapperTo,
   settled,
+  usesPlaceholderMedia,
 } from '../e2e/support.ts';
 
 const SIZES = [
@@ -20,6 +21,7 @@ test.describe('@visual scenes', () => {
         await page.setViewportSize({ width, height });
         await page.goto('/');
         await introDone(page);
+        await usesPlaceholderMedia(page);
         await page.evaluate(() => document.fonts.ready);
       });
 

@@ -1,11 +1,22 @@
 import { expect, type Page } from '@playwright/test';
 
+/**
+ * Firefox's own advice, not defects of the page. Each pattern is exact on purpose: on a desktop
+ * viewport only the mobile preload may be ignored, and only YouTube's two iframe features.
+ */
+const BROWSER_NOTICES = [
+  /Preload of \/media\/\S+\/hero\.art\.mobile-.* was ignored due to .*non-matching “media” attribute/,
+  /This site appears to use a scroll-linked positioning effect/,
+  /Permissions Policy: Skipping unsupported feature name “(autoplay|encrypted-media)”/,
+];
+
 /** Collects everything that must stay empty: console errors, failed and third-party requests. */
 export function watchProblems(page: Page, origin: string) {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
-    if (['error', 'warning'].includes(message.type())) {
+    const notice = BROWSER_NOTICES.some((pattern) => pattern.test(message.text()));
+    if (['error', 'warning'].includes(message.type()) && !notice) {
       problems.push(`console ${message.type()}: ${message.text()}`);
     }
   });
@@ -23,6 +34,14 @@ export function watchProblems(page: Page, origin: string) {
 export const introDone = (page: Page) =>
   expect(page.locator('.hero')).toHaveAttribute('data-intro', 'done', { timeout: 5_000 });
 
+/** Screenshots are stored in git, so official artwork must never be on the page that is shot. */
+export const usesPlaceholderMedia = (page: Page) =>
+  expect
+    .poll(() =>
+      page.locator('section.hero img').evaluate((img: HTMLImageElement) => img.currentSrc),
+    )
+    .toContain('/media/placeholder/');
+
 /** Puts a scene at the top of the viewport, under the navigation bar. */
 export const scrollToScene = (page: Page, id: string) =>
   page.evaluate((sceneId) => document.getElementById(sceneId)!.scrollIntoView(), id);
@@ -35,8 +54,17 @@ export async function worstContrast(page: Page, selector: string): Promise<numbe
   const target = page.locator(selector);
   await target.scrollIntoViewIfNeeded();
   const color = await target.evaluate((element) => getComputedStyle(element).color);
-  const shot = await target.screenshot({
-    style: '* { color: transparent !important; text-shadow: none !important; }',
+  // A constructed sheet: the content security policy rightly blocks an injected <style>, which is
+  // what Playwright's `style` screenshot option adds.
+  const shot = await page
+    .evaluate(() => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('* { color: transparent !important; text-shadow: none !important; }');
+      document.adoptedStyleSheets = [sheet];
+    })
+    .then(() => target.screenshot());
+  await page.evaluate(() => {
+    document.adoptedStyleSheets = [];
   });
   return page.evaluate(
     async ({ base64, textColor }) => {
@@ -132,6 +160,11 @@ export async function settled(
         const still = current === previous;
         previous = current;
         await page.waitForTimeout(150);
+        // Time alone proves nothing: on a slow runner no frame may be drawn in 150 ms, and two
+        // samples then match in the middle of a scrub. Let the animation ticker run in between.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
         return still;
       },
       { timeout: 8_000 },

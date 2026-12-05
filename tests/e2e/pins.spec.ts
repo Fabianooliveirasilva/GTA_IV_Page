@@ -50,8 +50,8 @@ test('rotating mid-pin rebuilds the scene', async ({ page, isMobile }) => {
   expect(Math.abs(await stageTop(page, '.leonida'))).toBeLessThanOrEqual(1);
 });
 
-test('a nav click straight after load lands composed', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'CPU throttling needs desktop Chromium');
+test('a nav click straight after load lands composed', async ({ page, isMobile, browserName }) => {
+  test.skip(isMobile || browserName !== 'chromium', 'CPU throttling needs desktop Chromium');
   const jump = () => page.locator('.site-nav__list a[href="#vehicles"]').click();
 
   await page.goto('/');

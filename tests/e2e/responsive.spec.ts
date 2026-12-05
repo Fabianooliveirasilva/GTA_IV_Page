@@ -29,6 +29,8 @@ test.skip(({ isMobile }) => isMobile, 'sizes are set explicitly');
 
 for (const [width, height] of SIZES) {
   test(`no horizontal overflow in any scene at ${width}x${height}`, async ({ page }) => {
+    // Every scene waits for drawn frames; on software WebKit at 2560 wide that nears 30 s.
+    test.slow();
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await introDone(page);

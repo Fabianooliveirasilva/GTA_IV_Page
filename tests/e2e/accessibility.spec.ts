@@ -19,7 +19,14 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   test.describe(`motion: ${motion}`, () => {
     test.use({ contextOptions: { reducedMotion: motion } });
 
-    test('has no serious accessibility violation at any scene', async ({ page }) => {
+    test('has no serious accessibility violation at any scene', async ({ page, browserName }) => {
+      test.skip(
+        browserName === 'firefox' && motion === 'no-preference',
+        'Firefox segfaults (libxul) while axe walks the pinned scenes',
+      );
+      // Eight axe audits, and on CI this first test also pays the browser's cold start
+      // (WebKit took 16 s just to open the page): the default 30 s is too tight.
+      test.setTimeout(90_000);
       await page.goto('/');
       if (motion === 'no-preference') await introDone(page);
       for (const scene of SCENES) {
@@ -33,7 +40,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 }
 
 test('has no serious violation with the compact menu open', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobile', 'the menu is compact only on small screens');
+  test.skip(!info.project.use.isMobile, 'the menu is compact only on small screens');
   await page.goto('/');
   await introDone(page);
   await page.getByRole('button', { name: 'Scenes' }).click();

@@ -16,7 +16,7 @@ const SIZES = [
 
 for (const [width, height] of SIZES) {
   test(`fits ${width}x${height} without overflow or collisions`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+    test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await introDone(page);
@@ -85,7 +85,7 @@ for (const [width, height] of [
   test(`shows every line of scenes 02–08 unclipped at ${width}x${height}`, async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
+    test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await introDone(page);
