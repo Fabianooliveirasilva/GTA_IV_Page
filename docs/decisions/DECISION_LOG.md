@@ -16,7 +16,7 @@ Format: date · id · decision · status. ADR bodies are in [ADRS.md](ADRS.md).
 | 2026-11-30 | ADR-0010 | No RAG; CLAUDE.md + docs knowledge base | Accepted |
 | 2026-11-30 | ADR-0011 | sharp build script for images (not vite-imagetools) | Accepted |
 | 2026-11-30 | ADR-0012 | Two self-hosted OFL fonts: Big Shoulders Display + Instrument Serif | Accepted |
-| 2026-11-30 | ADR-0013 | Cloudflare Pages hosting (headers via `_headers`) | Accepted |
+| 2026-11-30 | ADR-0013 | Cloudflare Pages hosting (headers via `_headers`) | Superseded by ADR-0018 |
 
 ## Owner decisions (approved 2026-11-30)
 | ID | Decision |
@@ -297,3 +297,13 @@ Only `browser (webkit)` failed: "End key then nav jumps settle exactly". `main` 
 - **Cost:** on this machine the 2560x1440 overflow test on WebKit went from 15–20 s to about 30 s and timed out at the default limit; the overflow tests are now `test.slow()`.
 - **Evidence (local, 2026-12-05):** `npm run check` passed; e2e, one project at a time: webkit 93 passed / 5 skipped, desktop 95 / 3, mobile 53 / 45, firefox 91 / 7, ios 52 / 46; visual 16 passed / 14 skipped.
 - **Not verified:** CI with this fix.
+
+### Sprint 6 closed (2026-12-05)
+CI run 47538806491 on `fdc5f09`: all 8 jobs green. The owner merged PR #7 (`e2d7696`). Still to be done by hand: real trailer with the console open, Orca checklist, a real Apple device.
+
+## Sprint 7 (started 2026-12-05, branch `sprint-7-polish`)
+The owner approved the [plan](../delivery/plans/2026-12-05-sprint-7-polish-deploy.md) with:
+- **S7-1 (ADR-0018):** hosting on Cloudflare Workers static assets instead of Pages.
+- **S7-2:** production is the `official` set behind Cloudflare Access, owner only. No public URL (consistent with L1).
+- **S7-3:** try a visual `threshold` of 0.1; keep it only if every current comparison passes unchanged.
+- **S7-4:** no `og:image`.
