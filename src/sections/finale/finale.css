@@ -17,6 +17,7 @@
 .finale__frame img {
   max-height: 55svh;
   object-fit: cover;
+  object-position: top;
 }
 
 .finale__copy {

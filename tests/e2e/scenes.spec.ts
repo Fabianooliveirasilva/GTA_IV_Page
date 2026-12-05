@@ -373,3 +373,15 @@ test.describe('finale', () => {
     ).toHaveAttribute('href', '#hero');
   });
 });
+
+test('faces stay in frame: portraits and the closing art crop from the bottom', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await introDone(page);
+  for (const selector of ['.character__portrait img', '.finale__frame img']) {
+    for (const image of await page.locator(selector).all()) {
+      await expect(image).toHaveCSS('object-position', '50% 0%');
+    }
+  }
+});
