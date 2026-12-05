@@ -24,6 +24,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
         browserName === 'firefox' && motion === 'no-preference',
         'Firefox segfaults (libxul) while axe walks the pinned scenes',
       );
+      // Eight axe audits, and on CI this first test also pays the browser's cold start
+      // (WebKit took 16 s just to open the page): the default 30 s is too tight.
+      test.setTimeout(90_000);
       await page.goto('/');
       if (motion === 'no-preference') await introDone(page);
       for (const scene of SCENES) {
