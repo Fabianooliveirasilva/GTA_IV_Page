@@ -54,6 +54,45 @@ describe('buildMedia', () => {
     expect(entry.mobile!.w / entry.mobile!.h).toBeCloseTo(3 / 4, 1);
   });
 
+  it('stops the webp and jpg fallbacks at 1920w, where AVIF goes on', async () => {
+    const wide = options({ generateSource: () => placeholderSource(0, 2560, 1440) });
+    const entry = (await buildMedia(wide))['hero.art']!;
+    expect(entry.sources.avif).toMatch(/ 2560w$/);
+    expect(entry.sources.webp).toMatch(/ 1920w$/);
+    expect(entry.sources.jpg).toMatch(/ 1920w$/);
+    expect(entry.src).toContain('hero.art-1920.');
+    expect(entry.w).toBe(2560);
+  });
+
+  it('caps the mobile crop apart from the desktop one, with its own AVIF quality', async () => {
+    const sized = async (mobileQuality?: number) => {
+      const entry = (
+        await buildMedia(
+          options({
+            config: {
+              'hero.art': {
+                aspect: [16, 9],
+                mobileAspect: [3, 4],
+                mobileMaxWidth: 640,
+                ...(mobileQuality === undefined ? {} : { mobileQuality }),
+                focal: [0.5, 0.5],
+                alt: 'Hero art',
+              },
+            },
+            generateSource: () => placeholderSource(0, 1600, 1200),
+          }),
+        )
+      )['hero.art']!;
+      const url = entry.mobile!.sources.avif.split(' ')[0]!;
+      return { entry, bytes: (await stat(join(root, 'out', url.split('/').pop()!))).size };
+    };
+    const usual = await sized();
+    const lighter = await sized(10);
+    expect(usual.entry.mobile!.w).toBe(640);
+    expect(usual.entry.w).toBe(1600);
+    expect(lighter.bytes).toBeLessThan(usual.bytes);
+  });
+
   it('writes a typed manifest module', async () => {
     await buildMedia(options());
     const source = await readFile(join(root, 'media.generated.ts'), 'utf8');

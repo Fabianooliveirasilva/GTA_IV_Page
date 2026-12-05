@@ -48,6 +48,7 @@ export function Leonida({ scene }: { scene: SceneConfig }) {
                     sizes="(min-width: 1024px) 20vw, 30vw"
                     decorative={position === 6}
                     className="leonida__image"
+                    defer
                   />
                   <MaskedType text={letter} />
                 </div>

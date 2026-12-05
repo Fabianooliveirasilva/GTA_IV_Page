@@ -25,6 +25,10 @@ export interface MediaSpec {
   focal: Point;
   /** Caps the largest variant, e.g. images shown inside letter masks. */
   maxWidth?: number;
+  /** Caps the mobile crop apart from the desktop one. */
+  mobileMaxWidth?: number;
+  /** AVIF quality of the mobile crop, where the usual one is over budget. */
+  mobileQuality?: number;
   alt: string;
 }
 
@@ -44,13 +48,20 @@ export interface BuildOptions {
 
 const FORMATS = ['avif', 'webp', 'jpg'] as const;
 const QUALITY = { avif: 50, webp: 72, jpg: 78 } as const;
+/**
+ * Only browsers without AVIF read the fallbacks, and wider ones broke the limit for any single
+ * image (350 KB) with real artwork.
+ */
+const FALLBACK_MAX_WIDTH = 1920;
 
 interface VariantInput {
   key: MediaKey;
   name: string;
   source: Buffer;
   aspect: Ratio;
-  spec: MediaSpec;
+  focal: Point;
+  maxWidth: number | undefined;
+  avifQuality: number;
   options: BuildOptions;
   produced: Set<string>;
 }
@@ -61,23 +72,26 @@ async function displaySize(source: Buffer) {
 }
 
 async function buildVariant(input: VariantInput): Promise<MediaVariant> {
-  const { source, aspect, spec, options, produced, name } = input;
+  const { source, aspect, focal, maxWidth, avifQuality, options, produced, name } = input;
   const size = await displaySize(source);
-  const crop = cropRect(size.width, size.height, aspect, spec.focal);
-  const widths = pickWidths(crop.width, spec.maxWidth);
+  const crop = cropRect(size.width, size.height, aspect, focal);
+  const widths = pickWidths(crop.width, maxWidth);
   const heightFor = (width: number) => Math.round((width * crop.height) / crop.width);
   const sources = { avif: '', webp: '', jpg: '' };
   let src = '';
 
   for (const format of FORMATS) {
     const set: string[] = [];
-    for (const width of widths) {
+    const quality = format === 'avif' ? avifQuality : QUALITY[format];
+    const wanted =
+      format === 'avif' ? widths : widths.filter((width) => width <= FALLBACK_MAX_WIDTH);
+    for (const width of wanted) {
       const settings = {
         orient: 'exif',
         crop,
         width,
         format,
-        quality: QUALITY[format],
+        quality,
         effort: options.effort,
       };
       const hash = createHash('sha256')
@@ -93,7 +107,7 @@ async function buildVariant(input: VariantInput): Promise<MediaVariant> {
         const image = sharp(source).autoOrient().extract(crop).resize(width, heightFor(width));
         const encoded =
           format === 'avif'
-            ? image.avif({ quality: QUALITY.avif, effort: options.effort })
+            ? image.avif({ quality, effort: options.effort })
             : format === 'webp'
               ? image.webp({ quality: QUALITY.webp })
               : image.jpeg({ quality: QUALITY.jpg, mozjpeg: true, progressive: true });
@@ -157,9 +171,16 @@ export async function buildMedia(
     const source = isPlaceholder
       ? options.generateSource(key, index, spec.aspect)
       : (await load(key))!;
-    const shared = { key, spec, options, produced };
+    const shared = { key, focal: spec.focal, options, produced };
 
-    const desktop = await buildVariant({ ...shared, name: key, source, aspect: spec.aspect });
+    const desktop = await buildVariant({
+      ...shared,
+      name: key,
+      source,
+      aspect: spec.aspect,
+      maxWidth: spec.maxWidth,
+      avifQuality: QUALITY.avif,
+    });
     const entry: MediaEntry = {
       ...desktop,
       alt: spec.alt,
@@ -175,6 +196,8 @@ export async function buildMedia(
         name: `${key}.mobile`,
         source: mobileSource,
         aspect: spec.mobileAspect,
+        maxWidth: spec.mobileMaxWidth ?? spec.maxWidth,
+        avifQuality: spec.mobileQuality ?? QUALITY.avif,
       });
     }
     manifest[key] = entry;

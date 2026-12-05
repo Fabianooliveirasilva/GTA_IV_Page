@@ -24,7 +24,10 @@ const observers = new Set<FakeIntersectionObserver>();
 
 class FakeIntersectionObserver {
   readonly targets = new Set<Element>();
-  constructor(readonly callback: IntersectionObserverCallback) {
+  constructor(
+    readonly callback: IntersectionObserverCallback,
+    readonly options?: IntersectionObserverInit,
+  ) {
     observers.add(this);
   }
   observe(target: Element) {
@@ -55,6 +58,22 @@ export function intersect(id: string): void {
       );
     });
   });
+}
+
+/** Scrolls an observed element into range, and returns the margin it was watched with. */
+export function approach(element: Element): string | undefined {
+  let margin: string | undefined;
+  act(() => {
+    observers.forEach((observer) => {
+      if (!observer.targets.has(element)) return;
+      margin = observer.options?.rootMargin;
+      observer.callback(
+        [{ target: element, isIntersecting: true } as unknown as IntersectionObserverEntry],
+        observer as unknown as IntersectionObserver,
+      );
+    });
+  });
+  return margin;
 }
 
 export function installEnvironment(): void {

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ResponsiveImage } from '../../src/components/ResponsiveImage.tsx';
 import { MEDIA } from '../../src/config/media.generated.ts';
+import { approach } from '../support/environment.ts';
 
 const parts = (container: HTMLElement) => ({
   sources: [...container.querySelectorAll('source')],
@@ -40,6 +41,24 @@ describe('ResponsiveImage', () => {
     );
     expect(img).toHaveAttribute('fetchpriority', 'high');
     expect(img).not.toHaveAttribute('loading', 'lazy');
+  });
+
+  it('asks for nothing until a deferred image is a screen and a half away', () => {
+    const { container } = render(<ResponsiveImage media="leonida.keys" sizes="30vw" defer />);
+    const before = parts(container);
+    expect(before.sources).toHaveLength(0);
+    expect(before.img).not.toHaveAttribute('src');
+    expect(before.img).not.toHaveAttribute('srcset');
+    // Its place, name and preview are there from the start.
+    expect(before.img).toHaveAttribute('width', String(MEDIA['leonida.keys'].w));
+    expect(before.img).toHaveAccessibleName(MEDIA['leonida.keys'].alt);
+    expect(before.img.style.backgroundImage).toContain('data:image/webp');
+
+    expect(approach(before.img)).toBe(`${window.innerHeight * 1.5}px 0px`);
+
+    const after = parts(container);
+    expect(after.sources.map((source) => source.type)).toEqual(['image/avif', 'image/webp']);
+    expect(after.img.getAttribute('src')).toBe(MEDIA['leonida.keys'].src);
   });
 
   it('hides decorative images from assistive technology', () => {
