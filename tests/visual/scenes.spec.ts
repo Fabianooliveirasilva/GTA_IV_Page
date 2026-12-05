@@ -5,6 +5,7 @@ import {
   scrollToScene,
   scrollWrapperTo,
   settled,
+  strongDevice,
   usesPlaceholderMedia,
 } from '../e2e/support.ts';
 
@@ -19,6 +20,7 @@ test.describe('@visual scenes', () => {
       test.beforeEach(async ({ page }, info) => {
         test.skip(info.project.name !== 'desktop', 'sizes are set explicitly');
         await page.setViewportSize({ width, height });
+        await strongDevice(page);
         await page.goto('/');
         await introDone(page);
         await usesPlaceholderMedia(page);

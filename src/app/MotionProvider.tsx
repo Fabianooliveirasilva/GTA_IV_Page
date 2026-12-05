@@ -8,16 +8,18 @@ import {
 import { FEATURES } from '../config/features.ts';
 import { SCENES } from '../config/scenes.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
+import { isWeakDevice } from '../utils/device.ts';
 import { MotionContext, type MotionMode, type MotionState } from './motion-context.ts';
 
 const STORAGE_KEY = 'vc:reduce-effects';
 
 /** A local preference only: no cookie, nothing leaves the browser. */
-function readPreference(): boolean {
+function readPreference(): boolean | null {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'true';
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === null ? null : stored === 'true';
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -67,7 +69,11 @@ function MotionAttribute({ mode }: { mode: MotionMode }) {
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   const systemReduced = useMediaQuery(QUERIES.reduce);
-  const [userReduced, setUserReduced] = useState(readPreference);
+  // null: the visitor has not chosen yet.
+  const [preference, setPreference] = useState(readPreference);
+  const userReduced = preference === true;
+  const [weakDevice] = useState(() => isWeakDevice(navigator));
+  const suggestReduced = weakDevice && preference === null && !systemReduced;
   const mode = systemReduced || userReduced ? 'reduced' : 'full';
   const finePointerDesktop = useMediaQuery(SMOOTH_SCROLL_QUERY);
   const smooth = smoothScrollWanted({
@@ -96,12 +102,13 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     () => ({
       mode,
       systemReduced,
+      suggestReduced,
       toggleReducedEffects: () => {
-        setUserReduced(!userReduced);
+        setPreference(!userReduced);
         savePreference(!userReduced);
       },
     }),
-    [mode, systemReduced, userReduced],
+    [mode, systemReduced, suggestReduced, userReduced],
   );
 
   return (

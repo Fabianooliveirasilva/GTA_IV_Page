@@ -7,7 +7,7 @@ export function Nav({ scenes }: { scenes: readonly SceneConfig[] }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const active = useActiveScene(scenes);
-  const { mode, systemReduced, toggleReducedEffects } = useMotion();
+  const { mode, systemReduced, suggestReduced, toggleReducedEffects } = useMotion();
 
   return (
     <header className="site-nav">
@@ -56,10 +56,16 @@ export function Nav({ scenes }: { scenes: readonly SceneConfig[] }) {
         aria-pressed={mode === 'reduced'}
         disabled={systemReduced}
         title={systemReduced ? 'Your system asks for reduced motion' : undefined}
+        aria-describedby={suggestReduced ? 'effects-hint' : undefined}
         onClick={toggleReducedEffects}
       >
         Reduce effects
       </button>
+      {suggestReduced && (
+        <p id="effects-hint" className="site-nav__hint">
+          Slow device? Try this.
+        </p>
+      )}
     </header>
   );
 }

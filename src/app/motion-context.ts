@@ -6,6 +6,8 @@ export interface MotionState {
   mode: MotionMode;
   /** The operating system asks for reduced motion; the visitor toggle cannot override it. */
   systemReduced: boolean;
+  /** A weak device whose visitor has not chosen yet: point at the toggle, never press it. */
+  suggestReduced: boolean;
   toggleReducedEffects: () => void;
 }
 
