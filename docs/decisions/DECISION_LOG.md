@@ -283,3 +283,8 @@ First CI run of the branch: `quality`, `lighthouse` and the five `browser` jobs 
 - **Stale local baseline found:** `nightlife-390` still showed the layout from before the 1:2 night crops (S5-3). Playwright's per-pixel colour threshold hid the change on these pale tones, so the Sprint 5 note "the `nightlife-390` baseline did not change" was wrong. The local image is updated to the current render, which matches CI.
 - **Open (owner decides):** a stricter `threshold` for `toHaveScreenshot` would have caught it; it may also make baselines more brittle.
 - AC14: confirmed only when the run with these images is green.
+
+### AC14 met (2026-12-04, run 47465798505 on `55a331d`)
+All 8 jobs green: `quality`, `lighthouse`, `visual` and the five `browser` jobs.
+
+- **Failure on the way (run 47256270650 on `e9b117e`):** only `browser (webkit)` failed. The full-motion axe walk hit the 30 s default timeout; its trace shows 15.7 s spent just creating the page (the job's first test, cold browser). The same code had passed in 22.1 s in the run before. Fix: that test has a 90 s budget; no assertion changed.
