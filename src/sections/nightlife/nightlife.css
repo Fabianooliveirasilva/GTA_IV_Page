@@ -29,17 +29,27 @@
   object-fit: cover;
 }
 
-/* The front layers add their light to the one behind. */
-.nightlife__layer:nth-child(n + 2) {
-  mix-blend-mode: screen;
-}
-
+/*
+ * Each front layer covers the one behind from its band onwards, with a soft edge, so all three
+ * pictures stay sharp (S7-6). The masks are static; only transforms move. Portrait screens stack
+ * the bands, landscape screens set them side by side.
+ */
 .nightlife__layer:nth-child(2) {
-  opacity: 0.6;
+  mask-image: linear-gradient(180deg, transparent 30%, #000 40%);
 }
 
 .nightlife__layer:nth-child(3) {
-  opacity: 0.4;
+  mask-image: linear-gradient(180deg, transparent 62%, #000 72%);
+}
+
+@media (orientation: landscape) {
+  .nightlife__layer:nth-child(2) {
+    mask-image: linear-gradient(100deg, transparent 30%, #000 40%);
+  }
+
+  .nightlife__layer:nth-child(3) {
+    mask-image: linear-gradient(100deg, transparent 62%, #000 72%);
+  }
 }
 
 /* Neon glow: purple from above, magenta from below. */
@@ -50,7 +60,7 @@
   background:
     radial-gradient(60% 50% at 20% 20%, rgb(123 75 240 / 0.6), transparent 70%),
     radial-gradient(60% 50% at 80% 85%, rgb(240 56 154 / 0.5), transparent 70%);
-  opacity: 0.5;
+  opacity: 0.25;
 }
 
 .nightlife__copy {

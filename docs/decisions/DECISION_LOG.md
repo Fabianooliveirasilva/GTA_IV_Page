@@ -308,3 +308,4 @@ The owner approved the [plan](../delivery/plans/2026-12-05-sprint-7-polish-deplo
 - **S7-3:** try a visual `threshold` of 0.1; keep it only if every current comparison passes unchanged.
 - **S7-4:** no `og:image`.
 - **S7-5 (owner chose option B, 2026-12-05; ADR-0019):** Cloudflare Access asked for a payment card, so the site is protected by a password checked in the Worker instead. Replaces "behind Cloudflare Access" in S7-2.
+- **S7-6 (owner chose B from rendered alternatives, 2026-12-05):** Nightlife shows its three pictures as soft-edged bands (side by side in landscape, stacked in portrait) instead of adding them with `screen`, which washed real artwork out. The neon glow was lowered to 0.15–0.35.

@@ -385,3 +385,19 @@ test('faces stay in frame: portraits and the closing art crop from the bottom', 
     }
   }
 });
+
+test('nightlife: three bands, each picture sharp in its own', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await introDone(page);
+  const layers = page.locator('.nightlife__layer');
+  await expect(layers.first()).toHaveCSS('mask-image', 'none');
+  for (const index of [1, 2]) {
+    const layer = layers.nth(index);
+    await expect(layer).toHaveCSS('mix-blend-mode', 'normal');
+    await expect(layer).toHaveCSS('opacity', '1');
+    const mask = await layer.evaluate((element) => getComputedStyle(element).maskImage);
+    expect(mask).toContain('linear-gradient');
+    // Side by side on a landscape screen, stacked on a portrait one.
+    expect(mask.includes('100deg')).toBe(!isMobile);
+  }
+});

@@ -27,7 +27,7 @@ export function buildNightlifeScrub(scope: HTMLElement, env: MotionEnv): gsap.co
       },
     })
     .fromTo(all('.nightlife__layer'), { y: drift(-1) }, { y: drift(1), duration: 1 }, 0)
-    .fromTo(all('.nightlife__glow'), { opacity: 0.35 }, { opacity: 0.7, duration: 1 }, 0)
+    .fromTo(all('.nightlife__glow'), { opacity: 0.15 }, { opacity: 0.35, duration: 1 }, 0)
     .fromTo(
       all('#nightlife-heading'),
       { opacity: 0, y: 40 },
