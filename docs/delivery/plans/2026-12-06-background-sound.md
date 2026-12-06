@@ -34,7 +34,7 @@
 **Interfaces:**
 - Produces: `type Voice = 'pad' | 'bass' | 'arp' | 'kick' | 'snare' | 'hat'`; `interface NoteEvent { voice: Voice; beat: number; length: number; freq: number; gain: number }` (`beat` counted from the loop start); `const BPM = 90`; `const LOOP_BEATS = 32`; `const SCORE: readonly NoteEvent[]` sorted by `beat`.
 
-- [ ] Write `tests/unit/score.test.ts` first: loop is 32 beats at 90 BPM (21.33 s); every event has `0 <= beat < 32`, `length > 0`, `gain` in (0, 1], finite `freq` (drums use 0); `SCORE` is sorted; the first pad chord is A minor (220, 261.63, 329.63 Hz, ±0.1); the pad changes chord every 8 beats in the order Am, F, C, G; each bar has a kick on beat 1 and a snare on beat 3.5 of the bar's pair... exact: kick on every bar's beat 0 and 2, snare on beats 1 and 3, hat on every half beat.
+- [ ] Write `tests/unit/score.test.ts` first: loop is 32 beats at 90 BPM (21.33 s); every event has `0 <= beat < 32`, `length > 0`, `gain` in (0, 1], finite `freq` (drums use 0); `SCORE` is sorted; the first pad chord is A minor (220, 261.63, 329.63 Hz, ±0.1); the pad changes chord every 8 beats in the order Am, F, C, G; kick on beats 0 and 2 of every 4-beat bar, snare on beats 1 and 3, hat on every half beat.
 - [ ] Run `npx vitest run tests/unit/score.test.ts`: FAIL (module missing).
 - [ ] Implement `SCORE` in `src/audio/score.ts` from a small `midiToHz(note: number): number` and per-chord tables (pad = triad whole 8 beats; bass = root two octaves down in eighth notes; arp = chord tones in a repeating sparse eighth-note pattern, one octave up). Original material, no quotation of any existing song.
 - [ ] Run the test: PASS. Commit `feat: the score of the background loop`.
