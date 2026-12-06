@@ -56,6 +56,38 @@ describe('the password gate', () => {
     expect(ASSETS.fetch).toHaveBeenCalledWith(request);
   });
 
+  it('keeps the files it serves out of shared caches', async () => {
+    // A response marked `public` may be stored by a shared cache even though the request carried a
+    // password (RFC 9111, 3.5), and handed to visitors who never typed it.
+    const ASSETS = {
+      fetch: vi.fn(() =>
+        Promise.resolve(
+          new Response('art', {
+            headers: {
+              'Cache-Control': 'public, max-age=31536000, immutable',
+              'Content-Type': 'image/avif',
+            },
+          }),
+        ),
+      ),
+    };
+    const response = await worker.fetch(
+      visit(basic('me', PASSWORD), '/media/official/hero.art-640.avif'),
+      { ASSETS, SITE_PASSWORD: PASSWORD },
+    );
+    expect(response.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
+    expect(response.headers.get('content-type')).toBe('image/avif');
+    expect(await response.text()).toBe('art');
+  });
+
+  it('marks a file without cache rules private too', async () => {
+    const response = await worker.fetch(visit(basic('me', PASSWORD)), {
+      ASSETS: assets(),
+      SITE_PASSWORD: PASSWORD,
+    });
+    expect(response.headers.get('cache-control')).toBe('private');
+  });
+
   it('accepts a password with colons and accents', async () => {
     const password = 'ção:praia:de:Leonida:2026';
     const response = await worker.fetch(visit(basic('me', password)), {

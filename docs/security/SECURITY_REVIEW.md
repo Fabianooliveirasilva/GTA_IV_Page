@@ -63,5 +63,6 @@ The "no backend, no auth, no secrets" line above describes the site's files. The
 | Guessing the password | Accepted | No lock-out or rate limit; the length minimum is the only defence. |
 | Shared password | Accepted | One password for everyone who has it; changing it means setting the secret again. Basic authentication stays cached until the browser is closed. |
 | Rollback to an old version | Accepted, documented | Versions from before the gate hold only placeholders (DEPLOYMENT_PLAN). |
+| Shared caches keeping the artwork | Fixed at the Opus gate | `_headers` marks `/media/*` and `/assets/*` `public`, which lets a shared cache store a response to a request that carried a password (RFC 9111, 3.5). The Worker rewrites it to `private` on every file it serves (`tests/unit/worker.test.ts`; checked in `wrangler dev`). |
 | Search engines | OK | The gate answers 401 with `noindex`; the uploaded `_headers` adds `noindex` too. |
 | Headers on the gated files | OK locally | `wrangler dev`: `_headers` applies to the responses the Worker passes through. Signed-in check on the live site: **not run**. |

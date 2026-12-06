@@ -357,3 +357,20 @@ Rulings made during execution (no budget or test was weakened):
 
 ### AC14 met (2026-12-05, run 47592256677 on `285cb01`)
 All 8 jobs green: `quality`, `lighthouse`, `visual` and the five `browser` jobs. Only AC16 (Opus gate) is pending.
+
+### Opus review gate, Sprint 7 (2026-12-05)
+Whole-branch review of `main..sprint-7-polish` (code, tests, deploy tooling, Worker) against the plan's Review Focus and the execution rulings above. Single-agent rule: the review was run in the main session on Opus, without subagents.
+
+- **Review Focus 1 (a later deploy without protection):** the gate is in the code that is uploaded and closes when the secret is missing or short; `deploy` also checks the live address before and after. Accepted limit: the check after the upload can still see the previous version for a moment (SECURITY_REVIEW).
+- **Focus 2–3 (weak-device hint):** a stored `'false'` hides it; tests pin 8 cores, so this machine changes no layout or visual test. Covered.
+- **Focus 4 (text over real art):** layout and scene e2e passed on the official set (153 passed); owner's look approved in S7-6.
+- **Focus 5 (rollback):** versions from before the gate hold only placeholders; `preview_urls: false` leaves no per-version address.
+- **Rulings 1–6 of the execution:** accepted. None weakens a budget or test; each cost is recorded.
+- **Important, fixed:** files served past the password kept `Cache-Control: public` from `_headers`, which lets a shared cache (e.g. a TLS-inspecting proxy) store official artwork for a year and serve it without the password (RFC 9111, 3.5). The Worker now rewrites it to `private`. Tests "keeps the files it serves out of shared caches" and "marks a file without cache rules private too" failed first, then passed; `npm run check` 234 tests; `wrangler dev`: 401 without the password, `private, max-age=31536000, immutable` with it. **Takes effect on the live site only after the next deploy by the owner.**
+- **Minor (deferred, owner decides):**
+  - `isGated` treats any 403 as closed; a Cloudflare challenge page would also pass. Unlikely on `workers.dev`.
+  - `withNoIndex` skips the file if `X-Robots-Tag:` appears in any rule, not only `/*`.
+  - No rate limit on password attempts (already accepted in SECURITY_REVIEW).
+  - The deferred Leonida pictures measure 1.5 screens once, at first render; a window resized afterwards keeps the old margin.
+  - `npm audit`: 4 moderate under the dev-only `@lhci/cli` (no fix without a downgrade).
+- **AC16:** met with this gate. **Verdict: passed.** Remaining before tag `v1.0.0`: CI green on the fix, owner merges, owner redeploys the official build, owner's hand checks (signed-in site, real trailer, iPhone, Orca, "Dinka Enduro").

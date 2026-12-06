@@ -45,11 +45,25 @@ const refuse = () =>
     },
   });
 
+/**
+ * `_headers` marks long-lived files `public`, which lets a shared cache keep a response to a request
+ * that carried a password (RFC 9111, 3.5) and serve it to anyone. Only the browser may keep them.
+ */
+function privately(response: Response): Response {
+  const copy = new Response(response.body, response);
+  const rules = (copy.headers.get('cache-control') ?? '')
+    .split(',')
+    .map((rule) => rule.trim())
+    .filter((rule) => rule && !/^(public|private|s-maxage=.*)$/i.test(rule));
+  copy.headers.set('Cache-Control', ['private', ...rules].join(', '));
+  return copy;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const expected = env.SITE_PASSWORD;
     const given = passwordOf(request.headers.get('authorization'));
     if (!expected || expected.length < MIN_PASSWORD_LENGTH || given === null) return refuse();
-    return (await matches(given, expected)) ? env.ASSETS.fetch(request) : refuse();
+    return (await matches(given, expected)) ? privately(await env.ASSETS.fetch(request)) : refuse();
   },
 };
