@@ -377,3 +377,6 @@ Whole-branch review of `main..sprint-7-polish` (code, tests, deploy tooling, Wor
 
 ### Sprint 7 closed (2026-12-05)
 CI run 47594653782 on `7d2ea86` (the gate fix): all 8 jobs green. The owner merged PR #8 (`8366f2e`); tag `v1.0.0` on that commit. Still to be done by the owner: redeploy the official build (the cache fix is live only after it), signed-in checks of the site, real trailer with the console open, a real iPhone, the Orca checklist, the name "Dinka Enduro".
+
+### Official redeploy with the cache fix (2026-12-05)
+At the owner's request, the agent built the official set from `main` (`1701121`) and ran `npm run deploy`. Version `80974b6b-52fc-40c3-9716-f4fc45503e8f` is live and replaces `4608c4e2`; the only change to what is served since that upload is the gate fix `7d2ea86`. The script's gate check passed before and after the upload. Without the password, `/`, `/index.html`, `/media/official/`, `/robots.txt` and one official image answered 401 with `Cache-Control: no-store`. **Not verified:** responses past the password (including `Cache-Control: private`), and the placeholder smoke specs were not re-run. The fix does not remove copies a shared cache may have stored earlier. Still open (owner): signed-in checks of the site, real trailer with the console open, a real iPhone, the Orca checklist, the name "Dinka Enduro".
