@@ -80,14 +80,17 @@ export class FakeAudioContext {
   gains: FakeGain[] = [];
   oscillators: FakeOscillator[] = [];
   sources: FakeBufferSource[] = [];
-  resume = vi.fn(async () => {
+  resume = vi.fn(() => {
     this.state = 'running';
+    return Promise.resolve();
   });
-  suspend = vi.fn(async () => {
+  suspend = vi.fn(() => {
     this.state = 'suspended';
+    return Promise.resolve();
   });
-  close = vi.fn(async () => {
+  close = vi.fn(() => {
     this.state = 'closed';
+    return Promise.resolve();
   });
 
   constructor() {
