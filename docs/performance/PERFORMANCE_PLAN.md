@@ -87,6 +87,27 @@ Every assertion passed, so the thin mobile margin recorded above (194 ms) was no
 
 **Sprint 2 update:** 123.45 KB leaves 11.55 KB for Lenis, SplitText and scenes 02+, estimated above that. Decide at the Sprint 3 review gate (lazy loading).
 
+## Sprint 7: official artwork (2026-12-05, local)
+`npm run budgets` and `npm run lhci` (Lighthouse 13.6.0, `vite preview` without the password gate, medians of 5), same session. The official Lighthouse reports contain screenshots of the artwork, so none is stored in the repository.
+
+| Item (gzip for code) | Official set | Placeholder set | Budget |
+|----------------------|--------------|-----------------|--------|
+| Initial JS | 130.44 KB | 127.86 KB | ≤ 135 KB |
+| Total JS | 136.47 KB | 133.89 KB | ≤ 180 KB |
+| CSS | 6.15 KB | 6.15 KB | ≤ 25 KB |
+| Fonts | 78.66 KB | 78.66 KB | ≤ 130 KB |
+| Hero image, desktop / mobile | 155.31 / 92.07 KB | 3.63 / 3.69 KB | ≤ 220 / ≤ 120 KB |
+| Largest image | 327.12 KB (`night.l3` 3200w) | 22.59 KB | ≤ 350 KB |
+
+| Set, preset | Perf | A11y | Best practices | SEO | LCP | CLS | TBT | Initial transfer |
+|-------------|------|------|----------------|-----|-----|-----|-----|------------------|
+| Official, mobile | 99 | 100 | 100 | 100 | 0.76 s | 0.000 | 100 ms | 413,572 B (≤ 450,000) |
+| Official, desktop | 100 | 100 | 100 | 100 | 0.21 s | 0.000 | 3 ms | 502,462 B (≤ 750,000) |
+| Placeholder, mobile | 98 | not recorded | not recorded | not recorded | 0.76 s | 0.000 | 168 ms | within budget |
+| Placeholder, desktop | 100 | not recorded | not recorded | not recorded | 0.21 s | 0.000 | 4 ms | within budget |
+
+Every assertion passed for both sets. Full-scroll transfer (`tests/e2e/runtime.spec.ts`, Chromium): official 1,528,158 B desktop and 1,528,786 B Pixel 7 (budgets 6 MB and 3.5 MB); placeholder 283,966 and 288,557 B. The deployed site was not measured: Lighthouse does not run behind the password here.
+
 ## Targets (Lighthouse 13, reproducible: `lhci autorun`, median of 5 runs, production build via `vite preview`, mobile preset with simulated throttling + desktop preset)
 Performance ≥ 90 mobile / ≥ 95 desktop · Accessibility ≥ 95 · Best Practices ≥ 95 · SEO ≥ 90.
 Core Web Vitals (lab): LCP ≤ 2.5 s mobile, CLS ≤ 0.05, TBT ≤ 200 ms. Field INP target ≤ 200 ms (checked manually in DevTools on a 4× CPU throttle).

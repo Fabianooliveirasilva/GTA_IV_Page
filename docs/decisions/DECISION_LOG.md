@@ -309,3 +309,43 @@ The owner approved the [plan](../delivery/plans/2026-12-05-sprint-7-polish-deplo
 - **S7-4:** no `og:image`.
 - **S7-5 (owner chose option B, 2026-12-05; ADR-0019):** Cloudflare Access asked for a payment card, so the site is protected by a password checked in the Worker instead. Replaces "behind Cloudflare Access" in S7-2.
 - **S7-6 (owner chose B from rendered alternatives, 2026-12-05):** Nightlife shows its three pictures as soft-edged bands (side by side in landscape, stacked in portrait) instead of adding them with `screen`, which washed real artwork out. The neon glow was lowered to 0.15–0.35.
+
+### Sprint 7 execution (2026-12-05)
+- **Artwork:** four official ZIPs, downloaded by the agent at the owner's request (the plan had the owner download two; the vehicles exist only in the Ultimate and Vintage sets). The owner approved the 20-image selection (22 files with the two portrait originals).
+- **Deployed:** placeholders first, then the official set behind the password. Latest upload: version `4608c4e2-5a1b-4910-9919-0205be65f392`, code `81867be`. Unauthenticated requests answer 401, official media included. The placeholder upload was built from a scratch copy without official files, which also held uncommitted Task 4 code.
+- **One upload aborted safely:** the gate check failed with `fetch failed` and nothing was uploaded; the retry succeeded.
+
+Rulings made during execution (no budget or test was weakened):
+1. `.webp` and `.jpg` fallbacks stop at 1920w. Cost: a browser without AVIF gets a softer picture on a large screen.
+2. The phone hero is 1280w AVIF at quality 40, to stay under 120 KB. Cost: slightly softer first picture on a phone.
+3. The phone finale stops at 1280w (its 1920w JPEG passed 350 KB).
+4. Leonida pictures load only within 1.5 viewports, to meet the 450 KB mobile initial transfer. Cost: the blurred preview can show on a very fast scroll.
+5. The deploy script treats any non-placeholder set as private and needs `DEPLOY_URL` only then. Stricter than the plan.
+6. The portraits and the closing art are anchored to the top (faces were cut off).
+
+- **S7-3:** the 0.1 threshold is kept; every local comparison passed. CI comparison: **pending the push**. The baselines for protagonists, finale and nightlife changed locally, so the `-ci-` images of those scenes must be refreshed from the CI artifact.
+- **Open (owner):** the name "Dinka Enduro" is not confirmed by an official source; signed-in checks of the live site; real iPhone; Orca checklist; real trailer with the console open.
+- **Address kept out of git (owner chose, 2026-12-05):** the private site's address was removed from DEPLOYMENT_PLAN and from the two unpushed commits that held it (`a9221c7` → `b89ebc7`, `bdbb376` → `81867be`; no other change).
+
+### Sprint 7 evidence (local, 2026-12-05, code `81867be`)
+`npm run check`: 232 tests, 251 tracked files with 0 repository violations. E2e, one project at a time, placeholder set: desktop 98 passed / 3 skipped, mobile 55 / 46, ios 54 / 47, webkit 96 / 5, firefox 94 / 7; no failure or flake. `npm run test:visual`: 16 passed, 14 skipped. `npm run budgets` and `npm run lhci`: every assertion passed on both sets ([figures](../performance/PERFORMANCE_PLAN.md)). `npm audit --audit-level=high`: exit 0 (4 moderate, all under the dev-only `@lhci/cli`; `npm audit --omit=dev`: 0). Official set: e2e desktop and mobile 153 passed / 49 skipped on the same code; runtime tests re-run 6 passed.
+
+| AC | Result | Evidence and limits |
+|----|--------|---------------------|
+| AC1 scenes and text | Met locally | e2e and unit suites above. |
+| AC2 reversible | Met locally | `journey.spec` round trip, `scenes.spec`, visual 16 passed. |
+| AC3 intro | Met locally | `hero.spec`: time budget (1.6 s plus machine slack) and scroll during the intro. |
+| AC4 navigation | Met locally | `hero.spec` nav jumps and skip link, `keyboard.spec`. |
+| AC5 trailer | Met locally, with a gap | `trailer.spec` on five projects. The real player on the live site: not verified. |
+| AC6 finale | Met locally | `scenes.spec` finale and footer (Sprint 4 ruling 5). |
+| AC7 reduced motion | Met locally | Integration and e2e, OS setting and toggle. |
+| AC8 Lighthouse | Met locally | Medians of 5, both sets. Not measured on the deployed site. |
+| AC9 budgets | Met | `budgets`, `lhci`, full-scroll transfer test, both sets. |
+| AC10 axe and keyboard | Met, with a gap | 0 serious or critical; Firefox audited in reduced mode only. Orca not run. |
+| AC11 layout and pins | Met in emulation | `responsive.spec`, `layout.spec`, `pins.spec`. Real iPhone: not verified. |
+| AC12 console, requests, CSP | Met locally, with a gap | Five projects; placeholder smoke on the live address 12/12. Signed-in official site: not verified. |
+| AC13 heap | Met | Three round trips: +4.4% desktop, +5.1% Pixel 7 (official set). |
+| AC14 CI green | **Not verified** | Branch not pushed. |
+| AC15 legal | Met | `check:repo` 0 violations; disclaimer; register lists all official files. |
+| AC16 Opus gate | **Pending** | After CI. |
+

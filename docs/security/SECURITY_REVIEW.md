@@ -50,3 +50,18 @@ Cache: `/assets/*` and `/media/*` → `public, max-age=31536000, immutable`. `in
 | Secrets | OK | No `.env` file tracked. CI uses no secret; `permissions: contents: read`; Actions pinned by commit SHA. |
 | Copyrighted files in git | OK | `check:repo`: 0 violations. |
 
+
+## Private deployment (Sprint 7, 2026-12-05)
+The "no backend, no auth, no secrets" line above describes the site's files. The deployment adds one Worker, one secret and one login (ADR-0019).
+
+| Risk | Result | How it was checked |
+|------|--------|--------------------|
+| Artwork reachable without the password | OK | Unauthenticated requests to `/`, an official media file and a script returned 401 after the last deploy. |
+| A gate that fails open | OK in tests | With no secret, or one under 16 characters, every request is refused (`tests/unit/worker.test.ts`). |
+| Password in the repository or in the build | OK | It is a Worker secret typed by the owner in their own terminal; a test rejects `vars` in `wrangler.jsonc`. |
+| Artwork uploaded to an open address | Mitigated | `npm run deploy` refuses a non-placeholder set unless the live address already refuses, and checks again after the upload. It checks the address, not the code being uploaded: the second check is what catches a build without the gate, after it is already up. |
+| Guessing the password | Accepted | No lock-out or rate limit; the length minimum is the only defence. |
+| Shared password | Accepted | One password for everyone who has it; changing it means setting the secret again. Basic authentication stays cached until the browser is closed. |
+| Rollback to an old version | Accepted, documented | Versions from before the gate hold only placeholders (DEPLOYMENT_PLAN). |
+| Search engines | OK | The gate answers 401 with `noindex`; the uploaded `_headers` adds `noindex` too. |
+| Headers on the gated files | OK locally | `wrangler dev`: `_headers` applies to the responses the Worker passes through. Signed-in check on the live site: **not run**. |
