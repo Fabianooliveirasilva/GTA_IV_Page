@@ -349,3 +349,8 @@ Rulings made during execution (no budget or test was weakened):
 | AC15 legal | Met | `check:repo` 0 violations; disclaimer; register lists all official files. |
 | AC16 Opus gate | **Pending** | After CI. |
 
+
+### First CI run of Sprint 7 (2026-12-05, run 47590638546 on `4ce0f19`)
+`quality`, `lighthouse` and the five `browser` jobs passed (desktop 98 passed / 3 skipped, mobile 55 / 46, ios 54 / 47, webkit 96 / 5, firefox 94 / 7). Lighthouse medians of 5: mobile perf 100, LCP 761 ms, CLS 0.000, TBT 80 ms (one cold first run at 914 ms); desktop perf 100, TBT 0 ms.
+
+`visual` failed, as expected: 5 images (protagonists 1440; nightlife and finale 1440 and 390), 11 passed. Each CI render was compared side by side with the old CI baseline and the approved local one: they match the local render (top anchoring and bands), all placeholder gradients. The 5 CI baselines are replaced. **S7-3:** the other 11 comparisons passed in CI at threshold 0.1, so it is kept. AC14 waits for the next run.
