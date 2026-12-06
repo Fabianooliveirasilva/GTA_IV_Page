@@ -374,3 +374,6 @@ Whole-branch review of `main..sprint-7-polish` (code, tests, deploy tooling, Wor
   - The deferred Leonida pictures measure 1.5 screens once, at first render; a window resized afterwards keeps the old margin.
   - `npm audit`: 4 moderate under the dev-only `@lhci/cli` (no fix without a downgrade).
 - **AC16:** met with this gate. **Verdict: passed.** Remaining before tag `v1.0.0`: CI green on the fix, owner merges, owner redeploys the official build, owner's hand checks (signed-in site, real trailer, iPhone, Orca, "Dinka Enduro").
+
+### Sprint 7 closed (2026-12-05)
+CI run 47594653782 on `7d2ea86` (the gate fix): all 8 jobs green. The owner merged PR #8 (`8366f2e`); tag `v1.0.0` on that commit. Still to be done by the owner: redeploy the official build (the cache fix is live only after it), signed-in checks of the site, real trailer with the console open, a real iPhone, the Orca checklist, the name "Dinka Enduro".
