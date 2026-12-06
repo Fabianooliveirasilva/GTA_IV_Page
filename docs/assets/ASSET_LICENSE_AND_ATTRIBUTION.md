@@ -28,7 +28,7 @@
 5. A takedown request is honoured immediately (documented in DEPLOYMENT_PLAN).
 
 ## Attribution register
-What ships today (2026-12-03). Official artwork is not in the repository or in CI; it gets one row per file at ingest (tasks A1/A2).
+What the public repository and CI ship (2026-12-03). Official artwork is in neither; it is listed in the second table.
 
 | Key | Source URL (page, not file) | Owner | Licence / basis | Used where |
 |-----|-----------------------------|-------|-----------------|------------|
@@ -40,3 +40,31 @@ What ships today (2026-12-03). Official artwork is not in the repository or in C
 | Placeholder images | `scripts/make-placeholders.mjs` | This project | Original work (generated gradients) | Every scene image in the repository, CI and screenshots |
 | Favicon | `public/favicon.svg` | This project | Original work | Browser tab |
 | Trailer "An Extended Look" | https://www.youtube.com/watch?v=tJbzMqJGH4k | Rockstar Games | YouTube embed, loaded only after a click; no file is hosted | Trailer scene |
+
+### Official artwork (private site only, ingested 2026-12-05)
+Owner of every file: Rockstar Games / Take-Two Interactive. Basis: no licence was granted and the media pages show no usage terms; private, non-commercial use by the owner's decision (L1, S7-2, S7-5). The files are downloads from the official ZIPs, not in git.
+
+| Key | Official file | Size | Source page | Used where |
+|-----|---------------|------|-------------|------------|
+| `hero.art` | `Jason_and_Lucia_01_landscape.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/artwork-wallpapers | Hero, landscape |
+| `hero.art.mobile` | `Jason_and_Lucia_01_phone.jpg` | 2160×4800 | https://www.rockstargames.com/VI/media/artwork-wallpapers | Hero, portrait |
+| `descent.city` | `Vice_City_15.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Descent |
+| `protag.jason` | `Jason_Duval_02.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Protagonists |
+| `protag.lucia` | `Lucia_Caminos_03.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Protagonists |
+| `leonida.keys` | `Leonida_Keys_01.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `leonida.grassrivers` | `Grassrivers_04.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `leonida.portGellhorn` | `Port_Gellhorn_06.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `leonida.ambrosia` | `Ambrosia_04.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `leonida.kalaga` | `Mount_Kalaga_National_Park_04.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `leonida.vice` | `Vice_City_10.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Leonida letter |
+| `night.l1` | `Vice_City_27.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Nightlife band |
+| `night.l2` | `Vice_City_22.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Nightlife band |
+| `night.l3` | `Vice_City_13.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Nightlife band |
+| `veh.cheetah` | `ULTIMATE_EDITION_GROTTI_CHEETAH_01.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots#ultimate-edition | Vehicles |
+| `veh.classic` | `ULTIMATE_EDITION_WYMAN_CAR_COLLECTION_02.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots#ultimate-edition | Vehicles |
+| `veh.squalo` | `ULTIMATE_EDITION_SQUALO_01.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots#ultimate-edition | Vehicles |
+| `veh.enduro` | `ULTIMATE_EDITION_SAFEHOUSE_VEHICLES_02.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots#ultimate-edition | Vehicles |
+| `veh.stanier` | `VINTAGE_VICE_CITY_PACK_VAPID_STANIER_01.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots#vintage | Vehicles |
+| `trailer.poster` | `Jason_and_Lucia_09.jpg` | 3840×2160 | https://www.rockstargames.com/VI/media/screenshots | Trailer still |
+| `finale.art` | `Jason_and_Lucia_Beach_ultrawide.jpg` | 5120×2160 | https://www.rockstargames.com/VI/media/artwork-wallpapers | Finale, landscape |
+| `finale.art.mobile` | `Jason_and_Lucia_Beach_phone.jpg` | 2160×4800 | https://www.rockstargames.com/VI/media/artwork-wallpapers | Finale, portrait |

@@ -5,6 +5,8 @@ import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useMotion } from '../../src/app/motion-context.ts';
 import { MotionProvider } from '../../src/app/MotionProvider.tsx';
+import { Nav } from '../../src/components/Nav.tsx';
+import { SCENES } from '../../src/config/scenes.ts';
 import { useSceneTimeline, type MotionEnv } from '../../src/hooks/useSceneTimeline.ts';
 import { setMedia } from '../support/environment.ts';
 
@@ -92,5 +94,60 @@ describe('motion system', () => {
     renderProbe();
     await userEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('status')).toHaveTextContent('reduced');
+  });
+});
+
+describe('suggestion for weak devices', () => {
+  const HINT = 'Slow device? Try this.';
+  const toggle = () => screen.getByRole('button', { name: 'Reduce effects' });
+  const renderNav = () =>
+    render(
+      <MotionProvider>
+        <Nav scenes={SCENES} />
+      </MotionProvider>,
+    );
+  const device = (cores: number, memory: number) => {
+    vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(cores);
+    Object.defineProperty(navigator, 'deviceMemory', { value: memory, configurable: true });
+  };
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'deviceMemory');
+    window.localStorage.clear();
+  });
+
+  it('suggests the toggle without turning effects off', () => {
+    device(4, 4);
+    renderNav();
+    expect(screen.getByText(HINT)).toBeInTheDocument();
+    expect(toggle()).toHaveAccessibleDescription(HINT);
+    expect(toggle()).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.dataset['motion']).toBe('full');
+  });
+
+  it('is silent on a capable device', () => {
+    device(8, 8);
+    renderNav();
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
+    expect(toggle()).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('stops once the visitor has chosen, also on the next visit', async () => {
+    device(4, 4);
+    const view = renderNav();
+    await userEvent.click(toggle());
+    await userEvent.click(toggle());
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
+
+    view.unmount();
+    renderNav();
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
+  });
+
+  it('is silent when the system already asks for reduced motion', () => {
+    device(4, 4);
+    setMedia({ reducedMotion: true });
+    renderNav();
+    expect(screen.queryByText(HINT)).not.toBeInTheDocument();
   });
 });

@@ -25,6 +25,7 @@ const MAX = {
   largestImage: 350_000,
 } as const;
 export const FONT_PRELOADS = 2;
+const HERO_WIDTH = 2560;
 
 export function initialAssets(html: string) {
   const tags = [...html.matchAll(/<(script|link)\b[^>]*>/g)].map(([tag, name]) => {
@@ -113,7 +114,13 @@ export async function measureDist(dist: string): Promise<Measurements> {
     css: await gzipped(files.filter((file) => file.endsWith('.css'))),
     fonts: fonts.reduce((total, font) => total + font.bytes, 0),
     fontPreloads: html.fontPreloads.length,
-    heroDesktop: largest(await sized(/\/hero\.art-\d+\.[^/]*avif$/), 'desktop hero').bytes,
+    // The budget is defined for 2560w: a wider variant is only fetched by larger screens.
+    heroDesktop: largest(
+      (await sized(/\/hero\.art-\d+\.[^/]*avif$/)).filter(
+        ({ file }) => Number(/-(\d+)\./.exec(file)![1]) <= HERO_WIDTH,
+      ),
+      'desktop hero',
+    ).bytes,
     heroMobile: largest(await sized(/\/hero\.art\.mobile-\d+\.[^/]*avif$/), 'mobile hero').bytes,
     largestImage: largest(await sized(/^media\/.*\.(avif|webp|jpg)$/), 'image'),
   };

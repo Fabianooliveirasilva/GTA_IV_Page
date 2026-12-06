@@ -21,6 +21,9 @@ export const MEDIA_CONFIG: Record<MediaKey, MediaSpec> = {
   'hero.art': {
     ...landscape('Key art introducing Leonida'),
     mobileAspect: [18, 39],
+    // The phone's largest paint, budgeted at 120 KB: official art needs both to stay under it.
+    mobileMaxWidth: 1280,
+    mobileQuality: 40,
   },
   'descent.city': { ...landscape('The Vice City skyline'), mobileAspect: [3, 4] },
   'protag.jason': portrait('Jason Duval'),
@@ -43,6 +46,8 @@ export const MEDIA_CONFIG: Record<MediaKey, MediaSpec> = {
   'finale.art': {
     aspect: [21, 9],
     mobileAspect: [4, 5],
+    // Its 1920w JPEG fallback passed the limit for any single image.
+    mobileMaxWidth: 1280,
     focal: CENTRE,
     alt: 'Closing view of Leonida',
   },

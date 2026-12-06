@@ -1,0 +1,15 @@
+// Cloudflare Workers static assets (ADR-0018). `npm run deploy` is the only way to upload.
+// No git integration: CI never has the official files and must never deploy.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vice-city-experience",
+  "compatibility_date": "2026-12-01",
+  // The password gate (ADR-0019) runs before every file; without `run_worker_first` the files
+  // would be served past it.
+  "main": "worker/index.ts",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
+  // One address only. Preview addresses would be extra ways in.
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+}

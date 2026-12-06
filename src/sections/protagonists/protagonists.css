@@ -40,6 +40,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* A short frame crops the legs, never the face. */
+  object-position: top;
 }
 
 .character__name {

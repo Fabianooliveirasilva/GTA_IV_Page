@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { introDone } from './support.ts';
+import { introDone, strongDevice } from './support.ts';
 
 const SIZES = [
   [360, 740],
@@ -18,6 +18,7 @@ for (const [width, height] of SIZES) {
   test(`fits ${width}x${height} without overflow or collisions`, async ({ page }, info) => {
     test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
     await page.setViewportSize({ width, height });
+    await strongDevice(page);
     await page.goto('/');
     await introDone(page);
 
@@ -138,3 +139,29 @@ for (const [width, height] of [
     }
   });
 }
+
+test('the weak-device hint fits at 360 wide and takes no click', async ({ page }, info) => {
+  test.skip(info.project.use.isMobile === true, 'sizes are set explicitly');
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 4 });
+    Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 4 });
+  });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await introDone(page);
+
+  const hint = page.getByText('Slow device? Try this.');
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  const box = (await hint.boundingBox())!;
+  const bar = (await page.locator('.site-nav').boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  await expect(hint).toHaveCSS('pointer-events', 'none');
+
+  // The open scene list is not covered by it.
+  await page.getByRole('button', { name: 'Scenes' }).click();
+  const covered = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.closest('#scene-list') !== null,
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(covered).toBe(true);
+});

@@ -10,6 +10,7 @@ export default defineConfig(
     'coverage',
     '.lighthouseci',
     '.superpowers',
+    '.wrangler',
     'public',
     'assets-source',
     'src/config/media.generated.ts',

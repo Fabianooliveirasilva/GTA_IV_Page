@@ -17,3 +17,6 @@ test-results/
 .env
 .env.*
 .claude/settings.local.json
+
+# wrangler
+.wrangler/

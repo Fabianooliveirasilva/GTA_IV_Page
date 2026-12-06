@@ -9,6 +9,7 @@ assets-source/<set>/<key>.(jpg|png)  +  scripts/media.config.ts (key → focal p
         ├─ crop per art-direction target (desktop / mobile) using focal point
         ├─ widths: 640, 960, 1280, 1920, 2560, 3200 (never upscale beyond source)
         ├─ formats: AVIF (q≈50, effort 6) → WebP (q≈72) → JPEG (q≈78, mozjpeg, progressive) fallback
+        ├─ fallbacks (WebP, JPEG) stop at 1920w; the mobile hero stops at 1280w with AVIF q40 (Sprint 7, budgets)
         ├─ LQIP: 24 px wide WebP → base64 (≤ 600 B) used as CSS background
         └─ emit src/config/media.generated.ts  { key: { w, h, sources: {avif, webp, jpg}, lqip, alt } }
 ```

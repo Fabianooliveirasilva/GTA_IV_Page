@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lerpColor } from '../../src/utils/color.ts';
+import { isWeakDevice } from '../../src/utils/device.ts';
 import { clamp, mapRange } from '../../src/utils/math.ts';
 
 describe('clamp', () => {
@@ -42,5 +43,24 @@ describe('lerpColor', () => {
   it('rejects colours that are not #rrggbb', () => {
     expect(() => lerpColor('red', '#ffffff', 0.5)).toThrow(/#rrggbb/);
     expect(() => lerpColor('#ffffff', '#fff', 0.5)).toThrow(/#rrggbb/);
+  });
+});
+
+describe('isWeakDevice', () => {
+  it('needs few cores and little memory together', () => {
+    expect(isWeakDevice({ hardwareConcurrency: 4, deviceMemory: 4 })).toBe(true);
+  });
+  it.each([
+    [8, 4],
+    [4, 8],
+    [4, undefined],
+    [undefined, 4],
+  ])('says nothing for %s cores and %s GB', (hardwareConcurrency, deviceMemory) => {
+    expect(
+      isWeakDevice({
+        ...(hardwareConcurrency === undefined ? {} : { hardwareConcurrency }),
+        ...(deviceMemory === undefined ? {} : { deviceMemory }),
+      }),
+    ).toBe(false);
   });
 });

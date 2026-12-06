@@ -172,6 +172,12 @@ export async function settled(
     .toBe(true);
 }
 
+/** Keeps the weak-device hint out of tests that measure or photograph the navigation. */
+export const strongDevice = (page: Page) =>
+  page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8 });
+  });
+
 /** Colours (r, g, b) of the page's pixels at the given viewport points. */
 export async function pixelsAt(page: Page, points: readonly (readonly [number, number])[]) {
   const shot = await page.screenshot();

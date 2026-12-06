@@ -35,6 +35,7 @@ Registry check: 2026-11-30 (`npm view`). Install **exact** versions (`save-exact
 | @testing-library/dom | 10.4.2 | Peer of @testing-library/react |
 | @types/react, @types/react-dom, @types/node | 19.3.3 / 19.3.0 / 26.6.11 | Types |
 | prettier | 3.10.1 | Formatting |
+| wrangler | 4.171.0 | Upload to Cloudflare from the owner's machine (ADR-0018); never run in CI |
 
 Total: 6 runtime packages, ~17 dev packages. Each new package needs a DECISION_LOG entry.
 
@@ -48,6 +49,7 @@ Packages are installed in the sprint that first uses them.
 - `eslint-plugin-react` was dropped (no ESLint 10 support); `dangerouslySetInnerHTML` is banned with the built-in `no-restricted-syntax` rule.
 
 - **Checked (Sprint 6, 2026-12-03):** `npm audit --audit-level=high` reports 0 vulnerabilities. Production tree (`npm ls --omit=dev --all`): both fonts OFL-1.1; gsap and @gsap/react Standard "No Charge"; lenis, react, react-dom, scheduler MIT; no GPL or AGPL. No installed package declares a postinstall script. Lenis lists `vue` and `@nuxt/kit` as optional peers, not installed.
+- **Installed (Sprint 7, 2026-12-05):** wrangler 4.171.0 (exact, MIT OR Apache-2.0, dev only). `npm audit --audit-level=high` reports 0; `npm audit --omit=dev` reports 0. 4 moderate findings are in `@lhci/cli`'s tree (`glob` through `chrome-launcher` → `rimraf`): a local and CI measuring tool, nothing shipped; the offered fix is a breaking downgrade. It brings postinstall scripts (`esbuild`, `workerd`), which npm held back and did not run; `wrangler deploy --dry-run` works without them. Its telemetry is off (`send_metrics: false`).
 
 ## Checks at install (Sprint 1) and in CI
 - `npm audit --audit-level=high` must report 0 high/critical findings. Moderate findings are recorded with a rationale.

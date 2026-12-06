@@ -42,6 +42,8 @@ describe('leonida', () => {
     const { scene } = staticScene();
     const images = [...scene.querySelectorAll('.leonida__cell img')];
     expect(images).toHaveLength(7);
+    // Far down the page: none of them is fetched with the first screen.
+    expect(images.filter((image) => image.hasAttribute('src'))).toHaveLength(0);
     expect(images.filter((image) => image.getAttribute('alt') === '')).toHaveLength(1);
     expect(within(scene).getAllByRole('img')).toHaveLength(6);
     expect(within(scene).getByRole('heading', { level: 2 })).toHaveTextContent(

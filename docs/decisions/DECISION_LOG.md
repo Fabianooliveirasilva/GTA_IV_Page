@@ -16,7 +16,7 @@ Format: date · id · decision · status. ADR bodies are in [ADRS.md](ADRS.md).
 | 2026-11-30 | ADR-0010 | No RAG; CLAUDE.md + docs knowledge base | Accepted |
 | 2026-11-30 | ADR-0011 | sharp build script for images (not vite-imagetools) | Accepted |
 | 2026-11-30 | ADR-0012 | Two self-hosted OFL fonts: Big Shoulders Display + Instrument Serif | Accepted |
-| 2026-11-30 | ADR-0013 | Cloudflare Pages hosting (headers via `_headers`) | Accepted |
+| 2026-11-30 | ADR-0013 | Cloudflare Pages hosting (headers via `_headers`) | Superseded by ADR-0018 |
 
 ## Owner decisions (approved 2026-11-30)
 | ID | Decision |
@@ -297,3 +297,80 @@ Only `browser (webkit)` failed: "End key then nav jumps settle exactly". `main` 
 - **Cost:** on this machine the 2560x1440 overflow test on WebKit went from 15–20 s to about 30 s and timed out at the default limit; the overflow tests are now `test.slow()`.
 - **Evidence (local, 2026-12-05):** `npm run check` passed; e2e, one project at a time: webkit 93 passed / 5 skipped, desktop 95 / 3, mobile 53 / 45, firefox 91 / 7, ios 52 / 46; visual 16 passed / 14 skipped.
 - **Not verified:** CI with this fix.
+
+### Sprint 6 closed (2026-12-05)
+CI run 47538806491 on `fdc5f09`: all 8 jobs green. The owner merged PR #7 (`e2d7696`). Still to be done by hand: real trailer with the console open, Orca checklist, a real Apple device.
+
+## Sprint 7 (started 2026-12-05, branch `sprint-7-polish`)
+The owner approved the [plan](../delivery/plans/2026-12-05-sprint-7-polish-deploy.md) with:
+- **S7-1 (ADR-0018):** hosting on Cloudflare Workers static assets instead of Pages.
+- **S7-2:** production is the `official` set behind Cloudflare Access, owner only. No public URL (consistent with L1).
+- **S7-3:** try a visual `threshold` of 0.1; keep it only if every current comparison passes unchanged.
+- **S7-4:** no `og:image`.
+- **S7-5 (owner chose option B, 2026-12-05; ADR-0019):** Cloudflare Access asked for a payment card, so the site is protected by a password checked in the Worker instead. Replaces "behind Cloudflare Access" in S7-2.
+- **S7-6 (owner chose B from rendered alternatives, 2026-12-05):** Nightlife shows its three pictures as soft-edged bands (side by side in landscape, stacked in portrait) instead of adding them with `screen`, which washed real artwork out. The neon glow was lowered to 0.15–0.35.
+
+### Sprint 7 execution (2026-12-05)
+- **Artwork:** four official ZIPs, downloaded by the agent at the owner's request (the plan had the owner download two; the vehicles exist only in the Ultimate and Vintage sets). The owner approved the 20-image selection (22 files with the two portrait originals).
+- **Deployed:** placeholders first, then the official set behind the password. Latest upload: version `4608c4e2-5a1b-4910-9919-0205be65f392`, code `81867be`. Unauthenticated requests answer 401, official media included. The placeholder upload was built from a scratch copy without official files, which also held uncommitted Task 4 code.
+- **One upload aborted safely:** the gate check failed with `fetch failed` and nothing was uploaded; the retry succeeded.
+
+Rulings made during execution (no budget or test was weakened):
+1. `.webp` and `.jpg` fallbacks stop at 1920w. Cost: a browser without AVIF gets a softer picture on a large screen.
+2. The phone hero is 1280w AVIF at quality 40, to stay under 120 KB. Cost: slightly softer first picture on a phone.
+3. The phone finale stops at 1280w (its 1920w JPEG passed 350 KB).
+4. Leonida pictures load only within 1.5 viewports, to meet the 450 KB mobile initial transfer. Cost: the blurred preview can show on a very fast scroll.
+5. The deploy script treats any non-placeholder set as private and needs `DEPLOY_URL` only then. Stricter than the plan.
+6. The portraits and the closing art are anchored to the top (faces were cut off).
+
+- **S7-3:** the 0.1 threshold is kept; every local comparison passed. CI comparison: **pending the push**. The baselines for protagonists, finale and nightlife changed locally, so the `-ci-` images of those scenes must be refreshed from the CI artifact.
+- **Open (owner):** the name "Dinka Enduro" is not confirmed by an official source; signed-in checks of the live site; real iPhone; Orca checklist; real trailer with the console open.
+- **Address kept out of git (owner chose, 2026-12-05):** the private site's address was removed from DEPLOYMENT_PLAN and from the two unpushed commits that held it (`a9221c7` → `b89ebc7`, `bdbb376` → `81867be`; no other change).
+
+### Sprint 7 evidence (local, 2026-12-05, code `81867be`)
+`npm run check`: 232 tests, 251 tracked files with 0 repository violations. E2e, one project at a time, placeholder set: desktop 98 passed / 3 skipped, mobile 55 / 46, ios 54 / 47, webkit 96 / 5, firefox 94 / 7; no failure or flake. `npm run test:visual`: 16 passed, 14 skipped. `npm run budgets` and `npm run lhci`: every assertion passed on both sets ([figures](../performance/PERFORMANCE_PLAN.md)). `npm audit --audit-level=high`: exit 0 (4 moderate, all under the dev-only `@lhci/cli`; `npm audit --omit=dev`: 0). Official set: e2e desktop and mobile 153 passed / 49 skipped on the same code; runtime tests re-run 6 passed.
+
+| AC | Result | Evidence and limits |
+|----|--------|---------------------|
+| AC1 scenes and text | Met locally | e2e and unit suites above. |
+| AC2 reversible | Met locally | `journey.spec` round trip, `scenes.spec`, visual 16 passed. |
+| AC3 intro | Met locally | `hero.spec`: time budget (1.6 s plus machine slack) and scroll during the intro. |
+| AC4 navigation | Met locally | `hero.spec` nav jumps and skip link, `keyboard.spec`. |
+| AC5 trailer | Met locally, with a gap | `trailer.spec` on five projects. The real player on the live site: not verified. |
+| AC6 finale | Met locally | `scenes.spec` finale and footer (Sprint 4 ruling 5). |
+| AC7 reduced motion | Met locally | Integration and e2e, OS setting and toggle. |
+| AC8 Lighthouse | Met locally | Medians of 5, both sets. Not measured on the deployed site. |
+| AC9 budgets | Met | `budgets`, `lhci`, full-scroll transfer test, both sets. |
+| AC10 axe and keyboard | Met, with a gap | 0 serious or critical; Firefox audited in reduced mode only. Orca not run. |
+| AC11 layout and pins | Met in emulation | `responsive.spec`, `layout.spec`, `pins.spec`. Real iPhone: not verified. |
+| AC12 console, requests, CSP | Met locally, with a gap | Five projects; placeholder smoke on the live address 12/12. Signed-in official site: not verified. |
+| AC13 heap | Met | Three round trips: +4.4% desktop, +5.1% Pixel 7 (official set). |
+| AC14 CI green | **Not verified** | Branch not pushed. |
+| AC15 legal | Met | `check:repo` 0 violations; disclaimer; register lists all official files. |
+| AC16 Opus gate | **Pending** | After CI. |
+
+
+### First CI run of Sprint 7 (2026-12-05, run 47590638546 on `4ce0f19`)
+`quality`, `lighthouse` and the five `browser` jobs passed (desktop 98 passed / 3 skipped, mobile 55 / 46, ios 54 / 47, webkit 96 / 5, firefox 94 / 7). Lighthouse medians of 5: mobile perf 100, LCP 761 ms, CLS 0.000, TBT 80 ms (one cold first run at 914 ms); desktop perf 100, TBT 0 ms.
+
+`visual` failed, as expected: 5 images (protagonists 1440; nightlife and finale 1440 and 390), 11 passed. Each CI render was compared side by side with the old CI baseline and the approved local one: they match the local render (top anchoring and bands), all placeholder gradients. The 5 CI baselines are replaced. **S7-3:** the other 11 comparisons passed in CI at threshold 0.1, so it is kept. AC14 waits for the next run.
+
+### AC14 met (2026-12-05, run 47592256677 on `285cb01`)
+All 8 jobs green: `quality`, `lighthouse`, `visual` and the five `browser` jobs. Only AC16 (Opus gate) is pending.
+
+### Opus review gate, Sprint 7 (2026-12-05)
+Whole-branch review of `main..sprint-7-polish` (code, tests, deploy tooling, Worker) against the plan's Review Focus and the execution rulings above. Single-agent rule: the review was run in the main session on Opus, without subagents.
+
+- **Review Focus 1 (a later deploy without protection):** the gate is in the code that is uploaded and closes when the secret is missing or short; `deploy` also checks the live address before and after. Accepted limit: the check after the upload can still see the previous version for a moment (SECURITY_REVIEW).
+- **Focus 2–3 (weak-device hint):** a stored `'false'` hides it; tests pin 8 cores, so this machine changes no layout or visual test. Covered.
+- **Focus 4 (text over real art):** layout and scene e2e passed on the official set (153 passed); owner's look approved in S7-6.
+- **Focus 5 (rollback):** versions from before the gate hold only placeholders; `preview_urls: false` leaves no per-version address.
+- **Rulings 1–6 of the execution:** accepted. None weakens a budget or test; each cost is recorded.
+- **Important, fixed:** files served past the password kept `Cache-Control: public` from `_headers`, which lets a shared cache (e.g. a TLS-inspecting proxy) store official artwork for a year and serve it without the password (RFC 9111, 3.5). The Worker now rewrites it to `private`. Tests "keeps the files it serves out of shared caches" and "marks a file without cache rules private too" failed first, then passed; `npm run check` 234 tests; `wrangler dev`: 401 without the password, `private, max-age=31536000, immutable` with it. **Takes effect on the live site only after the next deploy by the owner.**
+- **Minor (deferred, owner decides):**
+  - `isGated` treats any 403 as closed; a Cloudflare challenge page would also pass. Unlikely on `workers.dev`.
+  - `withNoIndex` skips the file if `X-Robots-Tag:` appears in any rule, not only `/*`.
+  - No rate limit on password attempts (already accepted in SECURITY_REVIEW).
+  - The deferred Leonida pictures measure 1.5 screens once, at first render; a window resized afterwards keeps the old margin.
+  - `npm audit`: 4 moderate under the dev-only `@lhci/cli` (no fix without a downgrade).
+- **AC16:** met with this gate. **Verdict: passed.** Remaining before tag `v1.0.0`: CI green on the fix, owner merges, owner redeploys the official build, owner's hand checks (signed-in site, real trailer, iPhone, Orca, "Dinka Enduro").
