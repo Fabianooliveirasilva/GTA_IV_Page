@@ -26,7 +26,8 @@ A static single-page app (Vite build → `dist/`) served from a CDN. There is no
 | `src/sections/<scene>/` | One folder per scene: `Scene.tsx` (semantic markup), `scene.timeline.ts` (pure function building the GSAP timeline), `scene.css`. |
 | `src/components/` | Small shared pieces: `ResponsiveImage`, `MaskedType`, `SkipLink`, `Nav`, `Icon`, `ExternalLink`. No deeper taxonomy until something needs it. |
 | `src/animation/` | Shared helpers: `registerPlugins.ts`, `breakpoints.ts` (matchMedia conditions), `presets.ts` (eases/durations from tokens), `refresh.ts` (one debounced `ScrollTrigger.refresh` on font + image load). |
-| `src/hooks/` | `useSceneTimeline(scopeRef, build)` (wraps `useGSAP` + `gsap.matchMedia`), `useMediaQuery`, `useActiveScene`. |
+| `src/audio/` | Background sound (ADR-0020): `score.ts` (the loop as data), `engine.ts` (Web Audio player with a look-ahead scheduler and a master fade; a lazy chunk), `trailer-hold.ts` (the trailer dialog tells the page it opened or closed). |
+| `src/hooks/` | `useSceneTimeline(scopeRef, build)` (wraps `useGSAP` + `gsap.matchMedia`), `useMediaQuery`, `useActiveScene`, `useSound` (the Sound button's state and pause rules). |
 | `src/config/` | `scenes.ts` (order, ids, time-of-day, nav labels), `features.ts` (flags), `links.ts` (official URLs), `media.generated.ts` (generated, do not edit). |
 | `src/styles/` | `tokens.css` (`@theme`), `base.css`, `grain.css`. |
 | `src/utils/` | Pure math (`clamp`, `mapRange`, `lerpColor`). |

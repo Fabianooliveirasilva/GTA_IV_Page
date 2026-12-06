@@ -1,6 +1,6 @@
 # Background music: design
 
-Status: awaiting owner approval.
+Status: approved by the owner on 2026-12-06; implemented on `background-sound`.
 
 ## Intent
 A night-in-Vice-City mood while the visitor scrolls: an original synthwave loop, turned on with a Sound button.

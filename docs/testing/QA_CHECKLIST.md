@@ -22,6 +22,12 @@ Record each run: date, commit, result and evidence links in DECISION_LOG.
 - [ ] All images have width/height, correct `sizes`, AVIF served
 - [ ] ScrollTrigger count ≤ 20 (log `ScrollTrigger.getAll().length` in test mode)
 
+## Sound (owner, by ear)
+- [ ] Sound is off on load; the button starts the loop with a fade, a second press stops it
+- [ ] Opening the trailer silences it, closing brings it back; a hidden tab is silent
+- [ ] Volume, bass and tempo are comfortable next to the trailer's own audio (real speakers and headphones)
+- [ ] Real iPhone (Safari): the button starts the sound; the bar fits at 320 px
+
 ## Accessibility
 - [ ] Tab through entire page: visible focus everywhere, logical order
 - [ ] Screen reader (Orca on Linux / VoiceOver if available): headings, names, alt, trailer button

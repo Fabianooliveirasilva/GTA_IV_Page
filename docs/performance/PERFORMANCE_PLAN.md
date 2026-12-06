@@ -24,6 +24,8 @@
 | 2026-12-02 | Sprint 4 (scenes 05–08, trailer dialog) | 128.77 KB | 5.85 KB | 78.65 KB (3 files) |
 | 2026-12-02 | Sprint 5, measured by `npm run budgets` (Node zlib; about 1% under the figures above, which are Vite's) | 127.92 KB | 6.06 KB | 78.66 KB (2 preloaded) |
 
+**Background sound (2026-12-06, placeholder set, `npm run budgets`):** initial JS 128.09 KB, total JS 135.50 KB. The engine is its own chunk (3.08 KB raw, 1.37 KB gzip), requested on the first press of Sound. Lighthouse medians of 5: mobile performance 0.97, LCP 761 ms, CLS 0.000, TBT 196 ms (183–224; budget 200, the Sprint 7 CI median was 80 ms); desktop performance 1, TBT 3 ms. The mobile TBT is close to its limit on this machine; the sound code runs only after a click, so it is the next thing to check on CI before blaming the change.
+
 Lenis is a separate on-demand chunk (6.05 KB JS + 0.22 KB CSS gzip), requested only with the flag or `?smooth=1` on a fine-pointer desktop in full motion.
 
 Lighthouse 13.6.0 spot run, Sprint 2, local `vite preview`, placeholder set, median of 3 ([reports](reports/)):
