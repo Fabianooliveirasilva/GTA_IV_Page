@@ -18,6 +18,7 @@
 | Any **commercial** use (client work, ads, paid product, selling the template with these assets) | High | **Not allowed** |
 | Redrawing/imitating the GTA VI logo, generating character likenesses | High (and misleading) | **Never** |
 | Hosting trailer video files / music | High | **Never.** YouTube embed only (the uploader controls embedding) |
+| Background sound | Low | An **original** loop, synthesised in the browser (ADR-0020). It imitates no existing song and holds no audio file. |
 | Hotlinking Rockstar CDN images | Technical + legal risk | **Never** (N7) |
 
 ## Required mitigations whenever official assets are used

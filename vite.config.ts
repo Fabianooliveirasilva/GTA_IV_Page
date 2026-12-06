@@ -30,6 +30,7 @@ export default defineConfig({
         'src/config/**',
         'src/animation/**',
         'src/hooks/**',
+        'src/audio/**',
         'scripts/media/**',
       ],
       exclude: ['src/config/media.generated.ts', 'src/config/media.types.ts'],

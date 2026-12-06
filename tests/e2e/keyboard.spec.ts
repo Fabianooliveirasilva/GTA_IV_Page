@@ -58,6 +58,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
         'Skip to content',
         'Vice City, back to the start',
         ...(isMobile ? ['Scenes'] : sceneLinks),
+        // Sound is never disabled by the motion setting.
+        'Sound',
         // The system setting already reduces effects, so the toggle is disabled and skipped.
         ...(motion === 'reduce' ? [] : ['Reduce effects']),
         ...PAGE_CONTROLS,

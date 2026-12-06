@@ -179,6 +179,22 @@
     text-underline-offset: 0.35em;
   }
 
+  /* Four items share the bar: tighten it on the narrowest phones (320 px). */
+  @media (max-width: 420px) {
+    .site-nav {
+      gap: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .site-nav__wordmark {
+      font-size: 1.25rem;
+    }
+
+    .site-nav__button {
+      padding-inline: 0.5rem;
+    }
+  }
+
   @media (min-width: 1280px) {
     .site-nav__menu {
       display: none;

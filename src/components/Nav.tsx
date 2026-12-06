@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { useMotion } from '../app/motion-context.ts';
 import type { SceneConfig } from '../config/scenes.ts';
 import { useActiveScene } from '../hooks/useActiveScene.ts';
+import { useSound } from '../hooks/useSound.ts';
 
 export function Nav({ scenes }: { scenes: readonly SceneConfig[] }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const active = useActiveScene(scenes);
+  const sound = useSound();
   const { mode, systemReduced, suggestReduced, toggleReducedEffects } = useMotion();
 
   return (
@@ -50,6 +52,16 @@ export function Nav({ scenes }: { scenes: readonly SceneConfig[] }) {
         </ol>
       </nav>
 
+      {sound.supported && (
+        <button
+          type="button"
+          className="site-nav__button"
+          aria-pressed={sound.on}
+          onClick={sound.toggle}
+        >
+          Sound
+        </button>
+      )}
       <button
         type="button"
         className="site-nav__button"

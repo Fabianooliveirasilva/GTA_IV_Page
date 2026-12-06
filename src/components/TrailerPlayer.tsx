@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { announceTrailer } from '../audio/trailer-hold.ts';
 import { embedUrl } from '../config/trailer.ts';
 
 interface TrailerPlayerProps {
@@ -18,6 +19,8 @@ export function TrailerPlayer({ video }: TrailerPlayerProps) {
     const element = dialog.current;
     if (open && element && !element.open) element.showModal();
   }, [open]);
+
+  useEffect(() => announceTrailer(open), [open]);
 
   // Escape, the Close button and a click on the backdrop all end here.
   const handleClose = () => {
